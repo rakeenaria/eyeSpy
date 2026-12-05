@@ -38,7 +38,7 @@ export default async function CctvDetailPage({
 
       <PageHeader
         title={camera.displayName}
-        subtitle={`${camera.groupName} • ${camera.sourceLabel} • ID #${camera.externalCameraId}`}
+        subtitle={`${camera.groupName} • ${camera.sourceLabel}`}
         actions={
           <Badge tone={camera.connected ? 'success' : 'danger'} withDot>
             {camera.connected ? 'Live Aktif' : 'Pemeliharaan'}
@@ -59,7 +59,7 @@ export default async function CctvDetailPage({
             <BentoCard id="cctv-nearby-live" tiltStrength={2}>
               <CardHeader
                 title="Kamera Live Aktif yang Dapat Dipantau Saat Ini"
-                description="Siaran langsung aktif dari jaringan CCTV Pemkot Yogyakarta (JSS)."
+                description="Siaran langsung aktif dari jaringan CCTV Pemkot Yogyakarta."
               />
               <CardBody padding="compact">
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 8 }}>

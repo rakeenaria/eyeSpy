@@ -1,12 +1,16 @@
 import { NextResponse } from 'next/server';
 import { listPublicCctvCameras } from '@/lib/services/jogja-cctv';
+import { getCrimeTypeOptions } from '@/lib/services/reports';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const catalog = await listPublicCctvCameras();
-    return NextResponse.json(catalog);
+    const [catalog, crimeTypes] = await Promise.all([
+      listPublicCctvCameras(),
+      getCrimeTypeOptions().catch(() => []),
+    ]);
+    return NextResponse.json({ ...catalog, crimeTypes });
   } catch (error) {
     console.error('[GET /api/cctv]', error);
     return NextResponse.json(

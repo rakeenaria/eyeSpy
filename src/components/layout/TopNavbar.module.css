@@ -30,25 +30,14 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
+  height: 100%;
 }
 
-.brandMark {
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--accent-fg);
-  display: grid;
-  place-items: center;
-}
-
-.brandAccent {
-  color: var(--accent);
+.brandLogo {
+  height: 28px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
 .navList {

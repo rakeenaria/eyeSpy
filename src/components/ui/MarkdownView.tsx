@@ -1,23 +1,77 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
 import styles from './MarkdownView.module.css';
 
 function renderInline(text: string): React.ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  const starMatches = text.match(/\*\*/g);
+  const balanced =
+    starMatches && starMatches.length % 2 === 1
+      ? text.endsWith('**')
+        ? text.slice(0, -2)
+        : `${text}**`
+      : text;
+
+  const parts = balanced.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return <strong key={i}>{part.slice(2, -2)}</strong>;
     }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
+    return <React.Fragment key={i}>{part.replace(/\*\*$/g, '')}</React.Fragment>;
   });
 }
 
 interface MarkdownViewProps {
   content: string;
   className?: string;
+  animate?: boolean;
+  onTypeProgress?: () => void;
 }
 
-export function MarkdownView({ content, className }: MarkdownViewProps) {
-  const normalized = content.replace(/<br\s*\/?>/gi, '\n').replace(/\r\n?/g, '\n');
+export function MarkdownView({
+  content,
+  className,
+  animate = false,
+  onTypeProgress,
+}: MarkdownViewProps) {
+  const [progress, setProgress] = useState<{ target: string; len: number }>(() => ({
+    target: content,
+    len: animate ? 0 : content.length,
+  }));
+  const onProgressRef = useRef(onTypeProgress);
+  onProgressRef.current = onTypeProgress;
+
+  useEffect(() => {
+    if (!animate || !content) {
+      setProgress({ target: content, len: content.length });
+      return;
+    }
+
+    let current = 0;
+    setProgress({ target: content, len: 0 });
+
+    const step = Math.max(5, Math.ceil(content.length / 110));
+    const timer = window.setInterval(() => {
+      current = Math.min(content.length, current + step);
+      setProgress({ target: content, len: current });
+      onProgressRef.current?.();
+      if (current >= content.length) {
+        window.clearInterval(timer);
+      }
+    }, 18);
+
+    return () => window.clearInterval(timer);
+  }, [content, animate]);
+
+  const currentLen = !animate
+    ? content.length
+    : progress.target === content
+      ? progress.len
+      : 0;
+  const isTyping = animate && content.length > 0 && currentLen < content.length;
+  const visibleContent = animate ? content.slice(0, currentLen) : content;
+
+  const normalized = visibleContent.replace(/<br\s*\/?>/gi, '\n').replace(/\r\n?/g, '\n');
   const lines = normalized.split('\n');
 
   const blocks: React.ReactNode[] = [];
@@ -84,9 +138,9 @@ export function MarkdownView({ content, className }: MarkdownViewProps) {
 
   flushList(lines.length);
 
-  return (
-    <div className={className ? `${styles.root} ${className}` : styles.root}>
-      {blocks}
-    </div>
-  );
+  const rootClass = [styles.root, isTyping ? styles.typing : '', className ?? '']
+    .filter(Boolean)
+    .join(' ');
+
+  return <div className={rootClass}>{blocks}</div>;
 }

@@ -31,7 +31,7 @@ export default async function DetailLaporanPage({
       </Link>
 
       <PageHeader
-        title={`Laporan #${report.id} — ${report.jenisKejahatan}`}
+        title={`Detail Laporan — ${report.jenisKejahatan}`}
         subtitle={`${report.namaTempat}, ${report.kabupaten} • ${formatDateTimeID(report.waktu)}`}
         actions={
           <Badge tone="neutral">
@@ -83,7 +83,7 @@ export default async function DetailLaporanPage({
           {report.cctvCameraId ? (
             <div className={styles.cctvLinkRow}>
               <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-                Laporan ini terkait dengan kamera CCTV Publik #{report.cctvCameraId}.
+                Laporan ini terkait dengan pantauan kamera CCTV Publik.
               </span>
               <Link href={`/cctv/${encodeURIComponent(report.cctvCameraId)}`} className={styles.inlineLink}>
                 Buka siaran kamera terkait →

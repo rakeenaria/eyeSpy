@@ -16,17 +16,15 @@ export function KpiGrid({ data }: KpiGridProps) {
   const is2026 = selectedYear === '2026';
 
   const firstTitle = is2026
-    ? 'Tindak Pidana 2026 YTD (Pusiknas)'
-    : selectedYear === 'all'
-      ? 'Total Kasus Polda DIY (2024–2025)'
-      : `Total Kasus Polda DIY (${selectedYear})`;
+    ? 'Tindak Pidana Terdokumentasi (Pusiknas)'
+    : 'Total Kasus Polda DIY';
 
   const firstValue = formatNumber(kpi.officialCrimeTotal);
 
   const firstSub = is2026
-    ? 'Jan–7 Nov 2026 (Pusiknas Polri) • Okt 466 (+6,88% vs Sep 436)'
+    ? 'Data Pusiknas Polri • Tren Okt 466 (+6,88% vs Sep 436)'
     : selectedYear === 'all'
-      ? 'Akumulasi 2024 (10.764) + 2025 (10.768) • Plus 4.212 YTD 2026'
+      ? 'Akumulasi laporan resmi wilayah hukum Polda DIY'
       : activeOfficial?.sumberResmi ?? 'Rilis Akhir Tahun Polda DIY';
 
   const secondTitle = is2026 ? 'Lonjakan Bulanan Terbaru' : 'Penyelesaian Perkara';
@@ -38,7 +36,7 @@ export function KpiGrid({ data }: KpiGridProps) {
       : '—';
 
   const secondSub = is2026
-    ? 'Sep 2026 (436 kasus) → Okt 2026 (466 kasus) • Pusiknas Polri'
+    ? 'Sep (436 kasus) → Okt (466 kasus) • Pusiknas Polri'
     : kpi.officialClearanceCount
       ? `${formatNumber(kpi.officialClearanceCount)} perkara selesai ditangani`
       : 'Data resmi Polda DIY';
@@ -83,7 +81,7 @@ export function KpiGrid({ data }: KpiGridProps) {
           </div>
           <span className={styles.sub}>
             {kpi.topRegionPolres}: {formatNumber(kpi.topRegionCount)}{' '}
-            {is2026 ? 'kasus terdokumentasi YTD' : 'perkara tercatat'}
+            {is2026 ? 'kasus terdokumentasi' : 'perkara tercatat'}
           </span>
         </article>
       ),
@@ -100,7 +98,7 @@ export function KpiGrid({ data }: KpiGridProps) {
             {kpi.topTkpName}
           </div>
           <span className={styles.sub}>
-            {formatNumber(kpi.topTkpCount)} kasus di jalan umum (Pusiknas Polri 2026)
+            {formatNumber(kpi.topTkpCount)} kasus di jalan umum (Pusiknas Polri)
           </span>
         </article>
       ),

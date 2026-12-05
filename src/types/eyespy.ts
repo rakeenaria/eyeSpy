@@ -119,6 +119,7 @@ export interface CctvCamera {
 
 export interface CctvCatalogResponse {
   cameras: CctvCamera[];
+  crimeTypes?: CrimeTypeOption[];
   totalCount: number;
   onlineCount: number;
   offlineCount: number;

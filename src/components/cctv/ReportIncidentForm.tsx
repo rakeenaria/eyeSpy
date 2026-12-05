@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Send } from 'lucide-react';
 import { BentoCard } from '@/components/ui/BentoBox';
 import { Button } from '@/components/ui/Button';
@@ -14,19 +14,41 @@ interface ReportIncidentFormProps {
   cameraName: string;
   groupName: string;
   crimeTypes: CrimeTypeOption[];
+  embedded?: boolean;
 }
+
+const FALLBACK_CRIME_TYPES: CrimeTypeOption[] = [
+  { idJenis: 1, namaJenis: 'Kejahatan Jalanan' },
+  { idJenis: 2, namaJenis: 'Pencurian Kendaraan Bermotor' },
+  { idJenis: 3, namaJenis: 'Pencurian dengan Pemberatan' },
+  { idJenis: 4, namaJenis: 'Penganiayaan' },
+  { idJenis: 5, namaJenis: 'Gangguan Ketertiban Umum' },
+];
 
 export function ReportIncidentForm({
   cameraId,
   cameraName,
   groupName,
   crimeTypes,
+  embedded = false,
 }: ReportIncidentFormProps) {
-  const [idJenis, setIdJenis] = useState<string>(String(crimeTypes[0]?.idJenis ?? 1));
+  const options = crimeTypes.length > 0 ? crimeTypes : FALLBACK_CRIME_TYPES;
+  const [idJenis, setIdJenis] = useState<string>(String(options[0]?.idJenis ?? 1));
   const [keterangan, setKeterangan] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdId, setCreatedId] = useState<number | null>(null);
+
+  useEffect(() => {
+    setError(null);
+    setCreatedId(null);
+  }, [cameraId]);
+
+  useEffect(() => {
+    if (options.length > 0 && !options.some((o) => String(o.idJenis) === idJenis)) {
+      setIdJenis(String(options[0].idJenis));
+    }
+  }, [options, idJenis]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -64,68 +86,84 @@ export function ReportIncidentForm({
     }
   }
 
+  const formNode = (
+    <form className={styles.form} onSubmit={handleSubmit}>
+      <div className={styles.field}>
+        <label htmlFor={`jenis-kejahatan-${cameraId}`} className={styles.label}>
+          Kategori Kejadian
+        </label>
+        <select
+          id={`jenis-kejahatan-${cameraId}`}
+          className={styles.select}
+          value={idJenis}
+          onChange={(e) => setIdJenis(e.target.value)}
+        >
+          {options.map((ct) => (
+            <option key={ct.idJenis} value={ct.idJenis}>
+              {ct.namaJenis}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className={styles.field}>
+        <label htmlFor={`keterangan-kejadian-${cameraId}`} className={styles.label}>
+          Kronologi / Keterangan
+        </label>
+        <textarea
+          id={`keterangan-kejadian-${cameraId}`}
+          className={embedded ? `${styles.textarea} ${styles.textareaCompact}` : styles.textarea}
+          placeholder="Jelaskan aktivitas mencurigakan, ciri kendaraan, atau insiden yang terlihat pada siaran kamera..."
+          value={keterangan}
+          onChange={(e) => setKeterangan(e.target.value)}
+          maxLength={2000}
+          required
+        />
+      </div>
+
+      {error ? (
+        <div className={`${styles.feedback} ${styles.feedbackErr}`} role="alert">
+          {error}
+        </div>
+      ) : null}
+
+      {createdId ? (
+        <div className={`${styles.feedback} ${styles.feedbackOk}`} role="status">
+          <span>Laporan berhasil dicatat.</span>
+          <Link href={`/laporan/${createdId}`} className={styles.link}>
+            Lihat detail laporan →
+          </Link>
+        </div>
+      ) : null}
+
+      <Button type="submit" variant="primary" disabled={submitting}>
+        <Send size={14} />
+        <span>{submitting ? 'Menyimpan laporan...' : 'Kirim Laporan'}</span>
+      </Button>
+    </form>
+  );
+
+  if (embedded) {
+    return (
+      <div className={styles.embeddedWrap}>
+        <div className={styles.embeddedHeader}>
+          <h4 className={styles.embeddedTitle}>Laporkan Kejadian Terpantau</h4>
+          <p className={styles.embeddedDesc}>
+            Laporan akan langsung tercatat beserta referensi lokasi kamera <strong>{cameraName}</strong>.
+          </p>
+        </div>
+        {formNode}
+      </div>
+    );
+  }
+
   return (
     <BentoCard id="cctv-report-form" tiltStrength={3}>
       <CardHeader
         title="Laporkan Kejadian Terpantau"
-        description="Laporan akan tercatat langsung di basis data laporan eyeSpy beserta referensi kamera ini."
+        description="Laporan akan tercatat langsung beserta referensi titik kamera ini."
       />
-      <CardBody>
-        <form className={styles.form} onSubmit={handleSubmit}>
-          <div className={styles.field}>
-            <label htmlFor="jenis-kejahatan" className={styles.label}>
-              Kategori Kejadian
-            </label>
-            <select
-              id="jenis-kejahatan"
-              className={styles.select}
-              value={idJenis}
-              onChange={(e) => setIdJenis(e.target.value)}
-            >
-              {crimeTypes.map((ct) => (
-                <option key={ct.idJenis} value={ct.idJenis}>
-                  {ct.namaJenis}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className={styles.field}>
-            <label htmlFor="keterangan-kejadian" className={styles.label}>
-              Kronologi / Keterangan
-            </label>
-            <textarea
-              id="keterangan-kejadian"
-              className={styles.textarea}
-              placeholder="Jelaskan aktivitas mencurigakan, ciri kendaraan, atau insiden yang terlihat pada siaran kamera..."
-              value={keterangan}
-              onChange={(e) => setKeterangan(e.target.value)}
-              maxLength={2000}
-              required
-            />
-          </div>
-
-          {error ? (
-            <div className={`${styles.feedback} ${styles.feedbackErr}`} role="alert">
-              {error}
-            </div>
-          ) : null}
-
-          {createdId ? (
-            <div className={`${styles.feedback} ${styles.feedbackOk}`} role="status">
-              <span>Laporan berhasil dicatat dengan ID #{createdId}.</span>
-              <Link href={`/laporan/${createdId}`} className={styles.link}>
-                Lihat detail laporan →
-              </Link>
-            </div>
-          ) : null}
-
-          <Button type="submit" variant="primary" disabled={submitting}>
-            <Send size={14} />
-            <span>{submitting ? 'Menyimpan laporan...' : 'Kirim Laporan'}</span>
-          </Button>
-        </form>
-      </CardBody>
+      <CardBody>{formNode}</CardBody>
     </BentoCard>
   );
 }

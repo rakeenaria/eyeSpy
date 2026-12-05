@@ -140,7 +140,7 @@ async function fetchJogjaKotaCameras(): Promise<RawNormalizedCamera[]> {
       const kec = limitText(item.kecamatan_nama, 100);
       const groupName = kec
         ? `Pemkot Yogyakarta • ${toTitleCase(kec)}`
-        : 'Pemkot Yogyakarta (JSS)';
+        : 'Pemkot Yogyakarta';
 
       // cctv_status "0" on cctv.jogjakota.go.id indicates active public feed
       const isMaintenance = String(item.cctv_status ?? '0') === '2';
@@ -360,7 +360,7 @@ function mapCameraRow(row: RowDataPacket): CctvCamera {
     slug: `${source}--${externalCameraId}`,
     source,
     sourceLabel:
-      source === SOURCE_JOGJA_KOTA ? 'Pemkot Yogyakarta (JSS)' : 'Portal CCTV Pemda DIY',
+      source === SOURCE_JOGJA_KOTA ? 'Pemkot Yogyakarta' : 'Portal CCTV Pemda DIY',
     externalCameraId,
     name,
     aliasName,
@@ -368,7 +368,7 @@ function mapCameraRow(row: RowDataPacket): CctvCamera {
     streamUrl: row.stream_url ? String(row.stream_url) : null,
     latitude: row.latitude !== null ? Number(row.latitude) : null,
     longitude: row.longitude !== null ? Number(row.longitude) : null,
-    groupName: row.group_name ? String(row.group_name) : 'CCTV DIY',
+    groupName: row.group_name ? String(row.group_name).replace(/\s*\(JSS\)/gi, '') : 'CCTV DIY',
     visible: Boolean(row.visible),
     connected: Boolean(row.connected),
     lastMetadataSyncAt: row.last_metadata_sync_at ? String(row.last_metadata_sync_at) : null,

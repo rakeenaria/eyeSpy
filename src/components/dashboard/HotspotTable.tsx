@@ -35,7 +35,7 @@ export function HotspotTable({
         description={
           tab === 'regions'
             ? selectedYear === '2026'
-              ? 'Menampilkan insiden terdokumentasi YTD 2026 per wilayah (rilis final per Polres terbit akhir Desember 2026).'
+              ? 'Menampilkan insiden terdokumentasi per wilayah pada periode terpilih.'
               : 'Data resmi rilis akhir tahun dari 5 satuan Polres/Polresta di bawah Polda DIY.'
             : 'Daftar insiden kriminalitas riil terverifikasi dari rilis kepolisian dan media kredibel DIY.'
         }

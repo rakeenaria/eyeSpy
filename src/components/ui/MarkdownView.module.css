@@ -44,3 +44,26 @@
   color: var(--text-primary);
   font-weight: 600;
 }
+
+.typing > p:last-child::after,
+.typing > h3:last-child::after,
+.typing > ol:last-child > li:last-child::after,
+.typing > ul:last-child > li:last-child::after {
+  content: '▍';
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--accent);
+  font-size: 0.9em;
+  animation: aiCursorBlink 0.65s steps(1) infinite;
+}
+
+@keyframes aiCursorBlink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}

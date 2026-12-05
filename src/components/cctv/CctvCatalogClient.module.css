@@ -133,12 +133,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Map Split Layout */
+/* Map Split Layout (50:50) */
 .mapLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .mapPlaceholder {
@@ -393,16 +393,12 @@
 
 @media (min-width: 1680px) {
   .mapLayout {
-    grid-template-columns: minmax(0, 1.75fr) minmax(420px, 600px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 20px;
   }
 
   .mapPlaceholder {
-    height: 620px;
-  }
-
-  .quickList {
-    max-height: 295px;
+    height: 640px;
   }
 }
 

@@ -32,10 +32,10 @@ export const MONTH_OPTIONS = [
 ] as const;
 
 export const YEAR_OPTIONS: { value: YearFilter; label: string }[] = [
-  { value: 'all', label: '2024–2026' },
-  { value: '2026', label: '2026 YTD' },
-  { value: '2025', label: '2025' },
   { value: '2024', label: '2024' },
+  { value: '2025', label: '2025' },
+  { value: '2026', label: '2026' },
+  { value: 'all', label: '2024–2026' },
 ];
 
 export const REGION_OPTIONS = [
@@ -48,10 +48,10 @@ export const REGION_OPTIONS = [
 ] as const;
 
 export function parseYearFilter(value: string | null | undefined): YearFilter {
-  if (value === '2024' || value === '2025' || value === '2026') {
+  if (value === '2024' || value === '2025' || value === '2026' || value === 'all') {
     return value;
   }
-  return 'all';
+  return '2026';
 }
 
 export function parseMonthFilter(value: string | null | undefined): number | null {

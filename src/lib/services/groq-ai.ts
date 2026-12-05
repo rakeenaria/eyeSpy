@@ -162,11 +162,11 @@ function buildLocalChatFallback(query: string, ctx: DynamicContext): string {
   }
 
   return (
-    `### Ringkasan Data Resmi Kriminalitas DIY (2024–2026)\n` +
+    `### Ringkasan Data Resmi Kriminalitas DIY\n` +
     `- **2024 (Polda DIY):** ${stats.official2024.toLocaleString('id-ID')} kasus (puncak Agustus: 1.045, terendah November: 860).\n` +
     `- **2025 (Polda DIY):** ${stats.official2025.toLocaleString('id-ID')} kasus dengan tingkat penyelesaian **${stats.clearance2025}%**.\n` +
-    `- **2026 YTD (Pusiknas Bareskrim Polri, Jan–7 Nov 2026):** **${stats.official2026.toLocaleString('id-ID')} tindak pidana** (naik 6,88% dari Sep 436 ke Okt 466 kasus).\n\n` +
-    `Tanyakan perbandingan antar-Polres, lokasi TKP terbanyak, atau kasus spesifik 2024–2026.`
+    `- **2026 (Pusiknas Bareskrim Polri):** **${stats.official2026.toLocaleString('id-ID')} tindak pidana** (naik 6,88% dari Sep 436 ke Okt 466 kasus).\n\n` +
+    `Tanyakan perbandingan antar-Polres, lokasi TKP terbanyak, atau kasus spesifik di DIY.`
   );
 }
 
@@ -204,15 +204,16 @@ export async function askEyeSpyAssistant(
   const ctx = await fetchDatabaseContext(userMessage);
 
   const systemPrompt = [
-    'Anda adalah "eyeSpy AI", asisten analitik keamanan publik untuk platform eyeSpy di Daerah Istimewa Yogyakarta (DIY).',
-    'Seluruh jawaban WAJIB berdasar pada data resmi & kasus terverifikasi yang diambil langsung dari database MySQL eyeSpy berikut:',
+    'Anda adalah "eyeSpy AI", sistem intelijen dan asisten analitik keamanan publik yang menguasai seluruh data kejahatan di Daerah Istimewa Yogyakarta (DIY).',
+    'Seluruh jawaban WAJIB berdasar pada data resmi & arsip kasus terverifikasi eyeSpy berikut:',
     '',
-    '=== KONTEKS DATABASE EYESPY (DATA RESMI 2023–2026) ===',
+    '=== KONTEKS INTELIJEN KEJAHATAN DIY ===',
     ctx.summaryText,
-    '======================================================',
+    '=======================================',
     '',
     'Aturan penulisan:',
     '- Gunakan bahasa Indonesia formal yang ringkas, lugas, dan objektif tanpa emoji.',
+    '- Jangan pernah menyebut istilah teknis seperti MySQL atau SQL.',
     '- Jangan mengarang angka di luar data di atas; sebutkan sumber resminya (Polda DIY / Pusiknas Bareskrim Polri / Polres terkait).',
     '- Gunakan format markdown terstruktur (heading ###, poin bernomor atau bullet, dan **tebal** untuk angka kunci).',
   ].join('\n');
@@ -329,11 +330,9 @@ export async function getMitigationSummary(
           : cleanRegion
             ? `Polres ${cleanRegion}`
             : null;
-  const periodChip = `${year === 'all' ? '2024–2026 YTD' : year} · ${monthLabel}`;
-
   const basisLabel = polresDisplayName
-    ? `Basis data: Rilis resmi ${polresDisplayName}, Polda DIY & ${totalDocCount} insiden terverifikasi (${periodChip}).`
-    : `Basis data: Statistik resmi Polda DIY, 5 Polres, Pusiknas Polri & ${totalDocCount} insiden terverifikasi (${periodChip}).`;
+    ? `Menguasai data resmi ${polresDisplayName}, Polda DIY, serta ${totalDocCount} insiden terverifikasi pada filter aktif.`
+    : `Menguasai seluruh statistik resmi Polda DIY, 5 Polres, Pusiknas Polri, serta ${totalDocCount} insiden terverifikasi pada filter aktif.`;
 
   const [cacheRows] = await pool.query<RowDataPacket[]>(
     `SELECT content, model, created_at

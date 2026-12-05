@@ -11,7 +11,7 @@ interface DiyCctvMapProps {
   onSelect: (camera: CctvCamera) => void;
 }
 
-type BasemapMode = 'street' | 'satellite';
+type BasemapMode = 'light' | 'topo' | 'satellite';
 
 const DIY_PRESETS: { label: string; center: [number, number]; zoom: number }[] = [
   { label: 'Seluruh DIY', center: [-7.825, 110.39], zoom: 10 },
@@ -22,12 +22,23 @@ const DIY_PRESETS: { label: string; center: [number, number]; zoom: number }[] =
   { label: 'Gunung Kidul', center: [-7.967, 110.602], zoom: 11 },
 ];
 
-const BASEMAPS: Record<BasemapMode, { url: string; attribution: string }> = {
-  street: {
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri — OpenStreetMap &amp; GIS Community',
+const BASEMAPS: Record<
+  BasemapMode,
+  { label: string; url: string; attribution: string; subdomains?: string }
+> = {
+  light: {
+    label: 'Putih–Biru',
+    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    subdomains: 'abcd',
+  },
+  topo: {
+    label: 'Topografi Hijau',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri — World Topo Map',
   },
   satellite: {
+    label: 'Satelit',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     attribution: 'Tiles &copy; Esri — World Imagery',
   },
@@ -42,16 +53,17 @@ export function DiyCctvMap({ cameras, selectedSlug, onSelect }: DiyCctvMapProps)
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
-  const [basemap, setBasemap] = useState<BasemapMode>('street');
+  const [basemap, setBasemap] = useState<BasemapMode>('light');
 
   // Initialize Leaflet map once
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
+    const el = containerRef.current;
+    if (!el || mapRef.current) return;
 
     const renderer = L.canvas({ padding: 0.5 });
     canvasRendererRef.current = renderer;
 
-    const map = L.map(containerRef.current, {
+    const map = L.map(el, {
       center: [-7.7956, 110.3695],
       zoom: 13,
       minZoom: 9,
@@ -64,9 +76,11 @@ export function DiyCctvMap({ cameras, selectedSlug, onSelect }: DiyCctvMapProps)
       maxBoundsViscosity: 0.7,
     });
 
-    const initialLayer = L.tileLayer(BASEMAPS.street.url, {
-      attribution: BASEMAPS.street.attribution,
+    const initialCfg = BASEMAPS.light;
+    const initialLayer = L.tileLayer(initialCfg.url, {
+      attribution: initialCfg.attribution,
       maxZoom: 18,
+      ...(initialCfg.subdomains ? { subdomains: initialCfg.subdomains } : {}),
     }).addTo(map);
 
     const group = L.layerGroup().addTo(map);
@@ -74,13 +88,21 @@ export function DiyCctvMap({ cameras, selectedSlug, onSelect }: DiyCctvMapProps)
     tileLayerRef.current = initialLayer;
     layerGroupRef.current = group;
 
-    // Ensure proper tile sizing after layout settles
     const timer = setTimeout(() => {
       map.invalidateSize();
     }, 120);
 
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            map.invalidateSize();
+          })
+        : null;
+    ro?.observe(el);
+
     return () => {
       clearTimeout(timer);
+      ro?.disconnect();
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
@@ -89,7 +111,7 @@ export function DiyCctvMap({ cameras, selectedSlug, onSelect }: DiyCctvMapProps)
     };
   }, []);
 
-  // Swap basemap cleanly when user toggles Street / Satellite
+  // Swap basemap cleanly when user toggles Light / Topo / Satellite
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -100,6 +122,7 @@ export function DiyCctvMap({ cameras, selectedSlug, onSelect }: DiyCctvMapProps)
     tileLayerRef.current = L.tileLayer(cfg.url, {
       attribution: cfg.attribution,
       maxZoom: 18,
+      ...(cfg.subdomains ? { subdomains: cfg.subdomains } : {}),
     }).addTo(map);
     tileLayerRef.current.bringToBack();
   }, [basemap]);
@@ -172,7 +195,7 @@ export function DiyCctvMap({ cameras, selectedSlug, onSelect }: DiyCctvMapProps)
   }
 
   return (
-    <div>
+    <div className={styles.mapColumn}>
       <div className={styles.quickBar}>
         <div className={styles.regionBtns}>
           {DIY_PRESETS.map((p) => (
@@ -185,17 +208,29 @@ export function DiyCctvMap({ cameras, selectedSlug, onSelect }: DiyCctvMapProps)
               {p.label}
             </button>
           ))}
-          <button
-            type="button"
-            className={styles.regionBtn}
-            onClick={() => setBasemap((b) => (b === 'street' ? 'satellite' : 'street'))}
-            style={{ fontWeight: 600, color: 'var(--accent)', borderColor: 'var(--accent-border)' }}
-          >
-            {basemap === 'street' ? 'Mode Satelit' : 'Mode Peta Jalan'}
-          </button>
         </div>
 
-        <div className={styles.legend}>
+        <div className={styles.basemapGroup} role="group" aria-label="Tema warna peta">
+          {(Object.keys(BASEMAPS) as BasemapMode[]).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={
+                basemap === mode
+                  ? `${styles.basemapBtn} ${styles.basemapBtnActive}`
+                  : styles.basemapBtn
+              }
+              onClick={() => setBasemap(mode)}
+            >
+              {BASEMAPS[mode].label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.mapWrapper}>
+        <div ref={containerRef} className={styles.mapCanvas} />
+        <div className={styles.legendOverlay}>
           <span className={styles.legendItem}>
             <span className={styles.dotLive} />
             Live Aktif
@@ -209,10 +244,6 @@ export function DiyCctvMap({ cameras, selectedSlug, onSelect }: DiyCctvMapProps)
             Pemeliharaan
           </span>
         </div>
-      </div>
-
-      <div className={styles.mapWrapper}>
-        <div ref={containerRef} className={styles.mapCanvas} />
       </div>
     </div>
   );

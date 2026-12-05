@@ -4,7 +4,6 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  AlertCircle,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
@@ -24,6 +23,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { formatNumber } from '@/lib/format';
 import type { CctvCamera, CctvCatalogResponse } from '@/types/eyespy';
 import { CctvPlayer } from './CctvPlayer';
+import { ReportIncidentForm } from './ReportIncidentForm';
 import styles from './CctvCatalogClient.module.css';
 
 const DiyCctvMap = dynamic(
@@ -169,9 +169,7 @@ export function CctvCatalogClient() {
         <h2 className={styles.camTitle}>{cam.displayName}</h2>
 
         <div className={styles.cardBottom}>
-          <span className="mono">
-            {cam.source === 'jogja-kota' ? 'JSS' : 'DIY'} #{cam.externalCameraId}
-          </span>
+          <span>{cam.source === 'jogja-kota' ? 'Kota Yogyakarta' : 'Provinsi DIY'}</span>
           <span className={styles.openLabel}>
             <span>Buka stream</span>
             <ArrowRight size={13} />
@@ -185,7 +183,7 @@ export function CctvCatalogClient() {
     <div>
       <PageHeader
         title="Peta & Daftar CCTV Publik DIY"
-        subtitle="Pemantauan langsung jaringan CCTV Pemkot Yogyakarta (JSS) dan titik sebaran CCTV Provinsi DIY."
+        subtitle="Pemantauan langsung jaringan CCTV Pemkot Yogyakarta dan titik sebaran CCTV Provinsi DIY."
         actions={
           <div className={styles.viewTabs} role="tablist" aria-label="Mode tampilan CCTV">
             <button
@@ -228,22 +226,6 @@ export function CctvCatalogClient() {
           }}
         />
       </div>
-
-      {catalog?.diyPortalMaintenance ? (
-        <div className={styles.noticeWrap}>
-          <BentoCard id="cctv-notice" tiltStrength={1.5}>
-            <div className={styles.notice} role="status">
-              <AlertCircle size={15} style={{ flexShrink: 0 }} />
-              <span>
-                <strong>{formatNumber(catalog.onlineCount)} kamera Pemkot Yogyakarta (JSS)</strong>{' '}
-                aktif streaming langsung. Portal provinsi <code>cctv.jogjaprov.go.id</code> saat ini
-                berstatus pemeliharaan, sehingga titik kabupaten lain tetap tampil di peta dan akan
-                aktif otomatis saat portal DIY pulih.
-              </span>
-            </div>
-          </BentoCard>
-        </div>
-      ) : null}
 
       <div className={styles.toolbarWrap}>
         <BentoCard id="cctv-toolbar" tiltStrength={1.5}>
@@ -374,47 +356,13 @@ export function CctvCatalogClient() {
                     compact
                   />
 
-                  <div className={styles.inspectorFooter}>
-                    <Link
-                      href={`/cctv/${encodeURIComponent(selectedCamera.slug)}`}
-                      className={styles.fullLink}
-                    >
-                      <span>Buka Layar Penuh &amp; Lapor Kejadian</span>
-                      <ArrowRight size={14} />
-                    </Link>
-                  </div>
-
-                  <div className={styles.quickList}>
-                    <span className={styles.quickListLabel}>
-                      Daftar Cepat ({Math.min(filtered.length, 25)} dari{' '}
-                      {formatNumber(filtered.length)})
-                    </span>
-                    {filtered.slice(0, 25).map((cam) => (
-                      <button
-                        key={cam.slug}
-                        type="button"
-                        className={
-                          selectedCamera?.slug === cam.slug
-                            ? `${styles.quickItem} ${styles.quickItemActive}`
-                            : styles.quickItem
-                        }
-                        onClick={() => setSelectedCamera(cam)}
-                      >
-                        <span
-                          style={{
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {cam.displayName}
-                        </span>
-                        <Badge tone={cam.connected ? 'success' : 'neutral'}>
-                          {cam.connected ? 'Live' : 'Maint.'}
-                        </Badge>
-                      </button>
-                    ))}
-                  </div>
+                  <ReportIncidentForm
+                    cameraId={selectedCamera.externalCameraId}
+                    cameraName={selectedCamera.displayName}
+                    groupName={selectedCamera.groupName}
+                    crimeTypes={catalog?.crimeTypes ?? []}
+                    embedded
+                  />
                 </>
               ) : (
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>

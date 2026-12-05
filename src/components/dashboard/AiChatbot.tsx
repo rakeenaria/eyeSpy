@@ -12,29 +12,34 @@ import { BENTO_FLUSH_STYLE, DASHBOARD_BENTO_PROPS } from './dashboardBentoConfig
 import styles from './AiChatbot.module.css';
 
 const QUICK_PROMPTS = [
-  'Bandingkan angka kriminalitas 2024 vs 2025',
+  'Wilayah mana dengan tingkat kejahatan tertinggi di DIY?',
   'Titik lokasi paling rawan di DIY?',
   'Kapan jam paling rawan kejahatan jalanan?',
-  'Kasus menonjol tahun 2026 di Sleman dan Bantul',
+  'Kasus menonjol di Sleman dan Bantul',
 ];
 
 const INITIAL_MESSAGE: ChatMessage = {
   role: 'assistant',
   content:
-    'Tanyakan statistik resmi Polda DIY (2024–2025), insiden riil terdokumentasi 2026 YTD, sebaran antar-kabupaten, atau rekomendasi rute aman di Yogyakarta.',
+    'Tanyakan apa saja seputar statistik resmi Polda DIY, pola kerawanan tiap wilayah, detail arsip insiden kriminalitas, hingga rekomendasi rute aman di D.I. Yogyakarta.',
 };
 
 export function AiChatbot() {
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
+  const [streamingIdx, setStreamingIdx] = useState<number>(0);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [activeModel, setActiveModel] = useState('Groq AI');
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  const scrollToBottom = () => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
+  };
+
+  useEffect(() => {
+    scrollToBottom();
   }, [messages, loading]);
 
   async function sendMessage(text: string) {
@@ -42,6 +47,7 @@ export function AiChatbot() {
     if (!trimmed || loading) return;
 
     const history = messages.filter((m) => m !== INITIAL_MESSAGE).slice(-6);
+    setStreamingIdx(-1);
     setMessages((prev) => [...prev, { role: 'user', content: trimmed }]);
     setInput('');
     setLoading(true);
@@ -57,23 +63,31 @@ export function AiChatbot() {
         throw new Error(json.error || 'Gagal memproses pertanyaan.');
       }
       if (json.model) {
-        setActiveModel(json.model === 'database-live-query' ? 'Live Query' : 'Groq AI');
+        setActiveModel(json.model === 'database-live-query' ? 'Analitik AI' : 'Groq AI');
       }
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', content: json.reply || 'Tidak ada jawaban.' },
-      ]);
+      setMessages((prev) => {
+        const next: ChatMessage[] = [
+          ...prev,
+          { role: 'assistant', content: json.reply || 'Tidak ada jawaban.' },
+        ];
+        setStreamingIdx(next.length - 1);
+        return next;
+      });
     } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          content:
-            err instanceof Error
-              ? err.message
-              : 'Layanan asisten AI sedang tidak dapat dihubungi.',
-        },
-      ]);
+      setMessages((prev) => {
+        const next: ChatMessage[] = [
+          ...prev,
+          {
+            role: 'assistant',
+            content:
+              err instanceof Error
+                ? err.message
+                : 'Layanan asisten AI sedang tidak dapat dihubungi.',
+          },
+        ];
+        setStreamingIdx(next.length - 1);
+        return next;
+      });
     } finally {
       setLoading(false);
     }
@@ -83,7 +97,7 @@ export function AiChatbot() {
     <div className={styles.panelInner}>
       <CardHeader
         title="Asisten Analitik AI"
-        description="Terkoneksi langsung ke basis data MySQL DIY 2024–2026."
+        description="Menguasai seluruh statistik kriminalitas, pola kerawanan wilayah, dan arsip kejahatan di D.I. Yogyakarta."
         action={<Badge tone="accent">{activeModel}</Badge>}
       />
       <CardBody padding="flush" className={styles.bodyStretch}>
@@ -102,7 +116,11 @@ export function AiChatbot() {
                   }`}
                 >
                   {msg.role === 'assistant' ? (
-                    <MarkdownView content={msg.content} />
+                    <MarkdownView
+                      content={msg.content}
+                      animate={idx === streamingIdx}
+                      onTypeProgress={scrollToBottom}
+                    />
                   ) : (
                     msg.content
                   )}
@@ -128,7 +146,7 @@ export function AiChatbot() {
             {loading ? (
               <div className={styles.statusText}>
                 <Loader2 size={14} className="spin" />
-                <span>Menganalisis data basis data DIY...</span>
+                <span>Menelusuri data intelijen kejahatan DIY...</span>
               </div>
             ) : null}
           </div>
@@ -155,7 +173,10 @@ export function AiChatbot() {
                 type="button"
                 variant="ghost"
                 size="md"
-                onClick={() => setMessages([INITIAL_MESSAGE])}
+                onClick={() => {
+                  setMessages([INITIAL_MESSAGE]);
+                  setStreamingIdx(0);
+                }}
                 title="Bersihkan percakapan"
                 aria-label="Bersihkan percakapan"
               >

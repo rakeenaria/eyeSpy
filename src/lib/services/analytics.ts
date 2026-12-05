@@ -173,8 +173,8 @@ async function queryDashboardAnalytics(selectedYear: YearFilter): Promise<Dashbo
       polres: String(r.polres),
       totalKasus: Number(r.total_kasus),
       kasusSelesai: Number(r.kasus_selesai) > 0 ? Number(r.kasus_selesai) : null,
-      catatan: 'Akumulasi data rilis resmi tahun 2024 & 2025',
-      sumberResmi: 'Rilis Akhir Tahun 5 Polres/Polresta DIY (2024–2025)',
+      catatan: 'Akumulasi data rilis resmi tahunan',
+      sumberResmi: 'Rilis Akhir Tahun 5 Polres/Polresta DIY',
       documentedCount: docRegionMap.get(String(r.kabupaten)) ?? 0,
     }));
   } else {
@@ -185,8 +185,8 @@ async function queryDashboardAnalytics(selectedYear: YearFilter): Promise<Dashbo
         polres: polresMap[kab] ?? kab,
         totalKasus: docRegionMap.get(kab) ?? 0,
         kasusSelesai: null,
-        catatan: 'Insiden spesifik terdokumentasi YTD 2026 (rilis akhir tahun Polres terbit Des 2026)',
-        sumberResmi: 'Arsip Kasus Terverifikasi 2026',
+        catatan: 'Insiden spesifik terdokumentasi pada periode berjalan',
+        sumberResmi: 'Arsip Kasus Terverifikasi',
         documentedCount: docRegionMap.get(kab) ?? 0,
       }))
       .sort((a, b) => b.totalKasus - a.totalKasus);
@@ -198,7 +198,7 @@ async function queryDashboardAnalytics(selectedYear: YearFilter): Promise<Dashbo
           namaJenis: String(r.nama_jenis),
           jumlah: Number(r.jumlah),
           sumber: 'terdokumentasi',
-          catatan: 'Kasus terdokumentasi YTD 2026',
+          catatan: 'Kasus terdokumentasi',
         }))
       : catRows.map((r) => ({
           namaJenis: String(r.nama_jenis),
@@ -206,7 +206,7 @@ async function queryDashboardAnalytics(selectedYear: YearFilter): Promise<Dashbo
           sumber: 'resmi',
           catatan:
             selectedYear === 'all'
-              ? `Akumulasi rilis 2024–2025 (${String(r.cakupan)})`
+              ? `Akumulasi rilis resmi (${String(r.cakupan)})`
               : String(r.cakupan),
         }));
 

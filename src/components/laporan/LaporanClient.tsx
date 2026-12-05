@@ -29,7 +29,7 @@ const summaryCache = new Map<string, { content: string; model: string; basisLabe
 
 export function LaporanClient() {
   const [viewMode, setViewMode] = useState<'incidents' | 'locations'>('incidents');
-  const [year, setYear] = useState<YearFilter>('all');
+  const [year, setYear] = useState<YearFilter>('2026');
   const [month, setMonth] = useState<string>('00');
   const [region, setRegion] = useState<string>('Semua Wilayah');
   const [search, setSearch] = useState('');
@@ -159,7 +159,7 @@ export function LaporanClient() {
     <div className={styles.stack}>
       <PageHeader
         title="Rekapitulasi Laporan Kejahatan DIY"
-        subtitle="Arsip insiden kriminalitas riil terdokumentasi periode 2024–2026 serta laporan langsung warga melalui portal CCTV."
+        subtitle="Arsip insiden kriminalitas riil terdokumentasi serta laporan langsung warga melalui portal CCTV."
         actions={
           <div className={styles.tabs} role="tablist" aria-label="Mode tampilan laporan">
             <button
@@ -253,7 +253,7 @@ export function LaporanClient() {
       {viewMode === 'incidents' ? (
         <BentoCard id="laporan-incidents-table" tiltStrength={1.5}>
           <CardHeader
-            title="Daftar Insiden Kriminalitas Riil (2024–2026)"
+            title="Daftar Insiden Kriminalitas Riil"
             description="Diurutkan dari kejadian terbaru beserta sumber referensi verifikasi."
           />
           <CardBody padding="flush">

@@ -51,11 +51,11 @@ function ChartCardSkeleton({ title, height = 280 }: { title: string; height?: nu
 }
 
 export function DashboardClient() {
-  const [selectedYear, setSelectedYear] = useState<YearFilter>('all');
+  const [selectedYear, setSelectedYear] = useState<YearFilter>('2026');
   const [data, setData] = useState<DashboardAnalytics | null>(
-    () => analyticsCache.get('all') ?? null
+    () => analyticsCache.get('2026') ?? null
   );
-  const [loading, setLoading] = useState<boolean>(() => !analyticsCache.has('all'));
+  const [loading, setLoading] = useState<boolean>(() => !analyticsCache.has('2026'));
 
   useEffect(() => {
     const cached = analyticsCache.get(selectedYear);
@@ -89,7 +89,7 @@ export function DashboardClient() {
     <div>
       <PageHeader
         title="Dashboard Analitik Kriminalitas DIY"
-        subtitle="Data resmi Rilis Akhir Tahun Polda DIY (2023–2025), 5 Polres/Polresta DIY, dan Pusiknas Bareskrim Polri (2026 YTD)."
+        subtitle="Data resmi Polda DIY, 5 Polres/Polresta DIY, dan Pusiknas Bareskrim Polri."
         actions={
           <div className={styles.segmented} role="tablist" aria-label="Filter tahun data">
             {YEAR_OPTIONS.map((opt) => (
@@ -167,13 +167,9 @@ export function DashboardClient() {
                   content: (
                     <footer className={styles.sourceBanner}>
                       <span>
-                        <strong>Sumber Resmi:</strong> Rilis Akhir Tahun Polda DIY 2024 &amp; 2025,
-                        Pusiknas Bareskrim Polri (Nov 2026), Polresta Yogyakarta, Polresta Sleman,
-                        Polres Bantul, Polres Kulon Progo, dan Polres Gunungkidul.
-                      </span>
-                      <span>
-                        *2026 YTD Pusiknas mencatat tindak pidana Jan–7 Nov 2026 (di luar laka
-                        lantas).
+                        <strong>Sumber Resmi:</strong> Rilis Akhir Tahun Polda DIY, Pusiknas
+                        Bareskrim Polri, Polresta Yogyakarta, Polresta Sleman, Polres Bantul,
+                        Polres Kulon Progo, dan Polres Gunungkidul.
                       </span>
                     </footer>
                   ),

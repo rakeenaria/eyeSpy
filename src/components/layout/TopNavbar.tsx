@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { BarChart3, Camera, Eye, FileText, Menu, X } from 'lucide-react';
+import { BarChart3, Camera, FileText, Menu, X } from 'lucide-react';
 import styles from './TopNavbar.module.css';
 
 const NAV_ITEMS = [
@@ -21,12 +21,7 @@ export function TopNavbar() {
       <div className={styles.inner}>
         <div className={styles.brandGroup}>
           <Link href="/" className={styles.brand} onClick={() => setOpen(false)}>
-            <span className={styles.brandMark} aria-hidden="true">
-              <Eye size={15} strokeWidth={2.2} />
-            </span>
-            <span>
-              eye<span className={styles.brandAccent}>Spy</span>
-            </span>
+            <img src="/logo.png" alt="EyeSpy" className={styles.brandLogo} />
           </Link>
 
           <nav aria-label="Navigasi utama">
@@ -54,7 +49,7 @@ export function TopNavbar() {
         </div>
 
         <div className={styles.meta}>
-          <span className={styles.metaTag}>D.I. Yogyakarta • Data 2024–2026</span>
+          <span className={styles.metaTag}>D.I. Yogyakarta</span>
         </div>
 
         <button

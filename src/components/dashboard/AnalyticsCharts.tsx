@@ -40,7 +40,7 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
 
   // Build authentic chart dataset directly from official Polda DIY & Pusiknas figures
   const yearlyComparison = officialStats.map((s) => ({
-    label: s.tahun === 2026 ? '2026 YTD*' : String(s.tahun),
+    label: String(s.tahun),
     totalKasus: s.crimeTotal ?? 0,
     kasusSelesai: s.crimeClearance ?? 0,
   }));
@@ -64,23 +64,23 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
   ];
 
   const year2026Breakdown = [
-    { label: 'Sep 2026', nilai: 436 },
-    { label: 'Okt 2026', nilai: 466 },
+    { label: 'September', nilai: 436 },
+    { label: 'Oktober', nilai: 466 },
     ...tkpDistribution.map((t) => ({ label: `TKP ${t.lokasiTkp}`, nilai: t.jumlah })),
   ];
 
   const titleMap: Record<string, string> = {
-    all: 'Perbandingan Statistik Resmi Polda DIY (2023–2026 YTD)',
-    '2024': 'Rincian Indikator Resmi Polda DIY 2024',
-    '2025': 'Rincian Indikator Resmi Polda DIY 2025',
-    '2026': 'Data Resmi Pusiknas Bareskrim Polri — Polda DIY 2026 YTD',
+    all: 'Perbandingan Statistik Resmi Polda DIY',
+    '2024': 'Rincian Indikator Resmi Polda DIY',
+    '2025': 'Rincian Indikator Resmi Polda DIY',
+    '2026': 'Data Resmi Pusiknas Bareskrim Polri — Polda DIY',
   };
 
   const descMap: Record<string, string> = {
-    all: 'Total laporan vs penyelesaian perkara (Rilis Akhir Tahun Polda DIY 2023–2025 & Pusiknas 2026 YTD tindak pidana).',
-    '2024': 'Angka resmi Rilis Akhir Tahun Polda DIY 2024 (puncak Agustus 1.045, terendah November 860 kasus).',
-    '2025': 'Angka resmi Konferensi Pers Akhir Tahun Polda DIY (30 Des 2025) dengan clearance rate 83,02%.',
-    '2026': 'Perbandingan tren Sep→Okt 2026 (+6,88%) serta sebaran TKP dominan dari total 4.212 kasus Jan–7 Nov 2026.',
+    all: 'Perbandingan total laporan dengan penyelesaian perkara resmi Polda DIY & Pusiknas Polri.',
+    '2024': 'Angka resmi Rilis Akhir Tahun Polda DIY (puncak Agustus 1.045, terendah November 860 kasus).',
+    '2025': 'Angka resmi Konferensi Pers Akhir Tahun Polda DIY dengan clearance rate 83,02%.',
+    '2026': 'Tren bulanan (+6,88%) serta sebaran TKP dominan dari 4.212 kasus tercatat.',
   };
 
   const singleYearSeries =
@@ -148,17 +148,17 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
 
         <div className={styles.statStrip}>
           <div className={styles.statCell}>
-            <span className={styles.statCellLabel}>Puncak vs Terendah (2024)</span>
+            <span className={styles.statCellLabel}>Puncak vs Terendah Bulanan</span>
             <span className={styles.statCellValue}>Agu 1.045 • Nov 860 kasus</span>
           </div>
           <div className={styles.statCell}>
-            <span className={styles.statCellLabel}>Clearance Rate (2024 → 2025)</span>
+            <span className={styles.statCellLabel}>Tren Penyelesaian Perkara</span>
             <span className={styles.statCellValue}>
               {stat2024?.clearanceRate ?? '79,79'}% → {stat2025?.clearanceRate ?? '83,02'}%
             </span>
           </div>
           <div className={styles.statCell}>
-            <span className={styles.statCellLabel}>Pusiknas 2026 YTD (Jan–7 Nov)</span>
+            <span className={styles.statCellLabel}>Tren Pusiknas Terkini</span>
             <span className={styles.statCellValue}>
               {formatNumber(stat2026?.crimeTotal)} pidana (Sep 436 → Okt 466)
             </span>
@@ -199,8 +199,8 @@ export function SecondaryChartsGrid({ data }: { data: DashboardAnalytics }) {
             title="Sebaran per Polres / Wilayah"
             description={
               selectedYear === '2026'
-                ? 'Kasus spesifik terdokumentasi YTD 2026 (rilis final Polres terbit Des 2026).'
-                : `Data rilis resmi 5 Polres/Polresta DIY (${selectedYear === 'all' ? '2024–2025' : selectedYear}).`
+                ? 'Kasus spesifik terdokumentasi per wilayah hukum.'
+                : 'Data rilis resmi 5 Polres/Polresta DIY.'
             }
           />
           <CardBody>
@@ -249,8 +249,8 @@ export function SecondaryChartsGrid({ data }: { data: DashboardAnalytics }) {
             title="Kategori Tindak Pidana Menonjol"
             description={
               selectedYear === '2026'
-                ? 'Kasus spesifik terdokumentasi YTD 2026 di wilayah hukum Polda DIY.'
-                : `Kategori menonjol rilis resmi Polda DIY & Polres (${selectedYear === 'all' ? '2024–2025' : selectedYear}).`
+                ? 'Kasus spesifik terdokumentasi di wilayah hukum Polda DIY.'
+                : 'Kategori menonjol rilis resmi Polda DIY & Polres.'
             }
           />
           <CardBody>
@@ -297,7 +297,7 @@ export function SecondaryChartsGrid({ data }: { data: DashboardAnalytics }) {
         <div className={styles.cardInner}>
           <CardHeader
             title="Lokasi TKP Dominan (Pusiknas)"
-            description="Sebaran TKP tertinggi di wilayah hukum Polda DIY (Pusiknas Polri 2026)."
+            description="Sebaran TKP tertinggi di wilayah hukum Polda DIY (Pusiknas Polri)."
           />
           <CardBody>
             <div className={styles.chartWrapSm}>

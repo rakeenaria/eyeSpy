@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'eyeSpy — Intelijen Keamanan & CCTV Publik D.I. Yogyakarta',
   description:
-    'Platform pemantauan CCTV publik Jogja Istimewa, analitik data kriminalitas riil D.I. Yogyakarta 2024–2026, dan asisten AI keamanan.',
+    'Platform pemantauan CCTV publik Jogja Istimewa, analitik data kriminalitas riil D.I. Yogyakarta, dan asisten AI keamanan.',
   icons: {
     icon: '/images/icon.png',
   },

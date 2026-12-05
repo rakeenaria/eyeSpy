@@ -40,6 +40,34 @@
   line-height: 1.5;
 }
 
+.textareaCompact {
+  min-height: 82px;
+}
+
+.embeddedWrap {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--card-divider, var(--border-subtle));
+}
+
+.embeddedHeader {
+  margin-bottom: 12px;
+}
+
+.embeddedTitle {
+  margin: 0 0 3px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.embeddedDesc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
 .select:focus,
 .textarea:focus {
   border-color: var(--accent);

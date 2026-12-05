@@ -26,11 +26,11 @@ export function AiMitigationCard({
         title="Analisis AI & Rekomendasi Mitigasi"
         description={
           basisLabel ||
-          'Analisis berbasis statistik resmi Polda DIY, 5 Polres, Pusiknas Bareskrim Polri & arsip insiden riil pada filter aktif.'
+          'Menguasai seluruh statistik resmi kepolisian, pola kerawanan wilayah, dan arsip insiden kejahatan di D.I. Yogyakarta.'
         }
         action={
           <Badge tone="accent">
-            {model === 'database-summary' ? 'Analisis Data' : 'Groq AI'}
+            {model === 'database-summary' ? 'Analitik AI' : 'Groq AI'}
           </Badge>
         }
       />
@@ -47,7 +47,7 @@ export function AiMitigationCard({
               <Skeleton width="88%" height={13} />
             </div>
           ) : (
-            <MarkdownView content={content} />
+            <MarkdownView content={content} animate />
           )}
         </div>
       </CardBody>
