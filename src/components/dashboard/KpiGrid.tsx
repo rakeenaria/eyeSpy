@@ -15,17 +15,11 @@ export function KpiGrid({ data }: KpiGridProps) {
   const { selectedYear, kpi, activeOfficial } = data;
   const is2026 = selectedYear === '2026';
 
-  const firstTitle = is2026
-    ? 'Tindak Pidana Terdokumentasi (Pusiknas)'
-    : 'Total Kasus Polda DIY';
+  const firstTitle = is2026 ? 'Total Tindak Pidana' : 'Total Kasus Polda DIY';
 
   const firstValue = formatNumber(kpi.officialCrimeTotal);
 
-  const firstSub = is2026
-    ? 'Data Pusiknas Polri • Tren Okt 466 (+6,88% vs Sep 436)'
-    : selectedYear === 'all'
-      ? 'Akumulasi laporan resmi wilayah hukum Polda DIY'
-      : activeOfficial?.sumberResmi ?? 'Rilis Akhir Tahun Polda DIY';
+  const firstSub = is2026 ? 'Data resmi Pusiknas Polri' : 'Laporan resmi Polda DIY';
 
   const secondTitle = is2026 ? 'Lonjakan Bulanan Terbaru' : 'Penyelesaian Perkara';
 
@@ -36,9 +30,9 @@ export function KpiGrid({ data }: KpiGridProps) {
       : '—';
 
   const secondSub = is2026
-    ? 'Sep (436 kasus) → Okt (466 kasus) • Pusiknas Polri'
+    ? 'Kenaikan kasus Sep ke Okt'
     : kpi.officialClearanceCount
-      ? `${formatNumber(kpi.officialClearanceCount)} perkara selesai ditangani`
+      ? `${formatNumber(kpi.officialClearanceCount)} perkara selesai`
       : 'Data resmi Polda DIY';
 
   const kpiItems: MagicBentoItem[] = [
@@ -80,8 +74,7 @@ export function KpiGrid({ data }: KpiGridProps) {
             {kpi.topRegionName}
           </div>
           <span className={styles.sub}>
-            {kpi.topRegionPolres}: {formatNumber(kpi.topRegionCount)}{' '}
-            {is2026 ? 'kasus terdokumentasi' : 'perkara tercatat'}
+            {kpi.topRegionPolres} ({formatNumber(kpi.topRegionCount)} kasus)
           </span>
         </article>
       ),
@@ -97,9 +90,7 @@ export function KpiGrid({ data }: KpiGridProps) {
           <div className={styles.value} title={kpi.topTkpName}>
             {kpi.topTkpName}
           </div>
-          <span className={styles.sub}>
-            {formatNumber(kpi.topTkpCount)} kasus di jalan umum (Pusiknas Polri)
-          </span>
+          <span className={styles.sub}>{formatNumber(kpi.topTkpCount)} kasus di jalan umum</span>
         </article>
       ),
     },

@@ -21,7 +21,7 @@ const QUICK_PROMPTS = [
 const INITIAL_MESSAGE: ChatMessage = {
   role: 'assistant',
   content:
-    'Tanyakan apa saja seputar statistik resmi Polda DIY, pola kerawanan tiap wilayah, detail arsip insiden kriminalitas, hingga rekomendasi rute aman di D.I. Yogyakarta.',
+    'Tanyakan apa saja soal statistik kejahatan, titik rawan, atau tips aman di DIY.',
 };
 
 export function AiChatbot() {
@@ -97,7 +97,7 @@ export function AiChatbot() {
     <div className={styles.panelInner}>
       <CardHeader
         title="Asisten Analitik AI"
-        description="Menguasai seluruh statistik kriminalitas, pola kerawanan wilayah, dan arsip kejahatan di D.I. Yogyakarta."
+        description="Tanyakan seluruh data dan tren kejahatan di DIY."
         action={<Badge tone="accent">{activeModel}</Badge>}
       />
       <CardBody padding="flush" className={styles.bodyStretch}>
@@ -202,7 +202,8 @@ export function AiChatbot() {
       style={{
         ...BENTO_FLUSH_STYLE,
         height: '100%',
-        gridAutoRows: '1fr',
+        maxHeight: '100%',
+        gridAutoRows: 'minmax(0, 1fr)',
       }}
     />
   );

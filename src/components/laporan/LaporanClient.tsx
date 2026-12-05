@@ -25,7 +25,7 @@ interface ReportsBundle {
 }
 
 const reportsCache = new Map<string, ReportsBundle>();
-const summaryCache = new Map<string, { content: string; model: string; basisLabel?: string }>();
+const summaryCache = new Map<string, { content: string; model: string }>();
 
 export function LaporanClient() {
   const [viewMode, setViewMode] = useState<'incidents' | 'locations'>('incidents');
@@ -48,7 +48,6 @@ export function LaporanClient() {
   const [summary, setSummary] = useState<{
     content: string;
     model: string;
-    basisLabel?: string;
   }>(() => summaryCache.get(summaryKey) ?? { content: '', model: 'Groq AI' });
   const [loadingSummary, setLoadingSummary] = useState<boolean>(() => !summaryCache.has(summaryKey));
 
@@ -117,7 +116,6 @@ export function LaporanClient() {
           const val = {
             content: d.content,
             model: d.model,
-            basisLabel: d.basisLabel,
           };
           summaryCache.set(summaryKey, val);
           setSummary(val);
@@ -159,7 +157,7 @@ export function LaporanClient() {
     <div className={styles.stack}>
       <PageHeader
         title="Rekapitulasi Laporan Kejahatan DIY"
-        subtitle="Arsip insiden kriminalitas riil terdokumentasi serta laporan langsung warga melalui portal CCTV."
+        subtitle="Daftar laporan kejadian dan rekap lokasi rawan di DIY."
         actions={
           <div className={styles.tabs} role="tablist" aria-label="Mode tampilan laporan">
             <button
@@ -192,7 +190,6 @@ export function LaporanClient() {
         content={summary.content}
         model={summary.model}
         loading={loadingSummary}
-        basisLabel={summary.basisLabel}
       />
 
       <BentoCard id="laporan-toolbar" tiltStrength={1.5}>
@@ -253,8 +250,8 @@ export function LaporanClient() {
       {viewMode === 'incidents' ? (
         <BentoCard id="laporan-incidents-table" tiltStrength={1.5}>
           <CardHeader
-            title="Daftar Insiden Kriminalitas Riil"
-            description="Diurutkan dari kejadian terbaru beserta sumber referensi verifikasi."
+            title="Daftar Laporan Kejadian"
+            description="Diurutkan dari kejadian terbaru."
           />
           <CardBody padding="flush">
             {loadingTable ? (
@@ -325,8 +322,8 @@ export function LaporanClient() {
       ) : (
         <BentoCard id="laporan-locations-table" tiltStrength={1.5}>
           <CardHeader
-            title="Rekapitulasi per Titik Lokasi"
-            description="Agregasi jumlah insiden dan variasi tindak pidana berdasarkan lokasi kejadian."
+            title="Rekap per Lokasi"
+            description="Jumlah kasus di tiap titik lokasi."
           />
           <CardBody padding="flush">
             {loadingTable ? (

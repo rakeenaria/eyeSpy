@@ -27,17 +27,11 @@ export function HotspotTable({
   const tableContent = (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
       <CardHeader
-        title={
-          tab === 'regions'
-            ? 'Rekapitulasi Resmi per Wilayah Hukum Polres / Polresta DIY'
-            : 'Kasus Riil Terkini Terdokumentasi'
-        }
+        title={tab === 'regions' ? 'Rekapitulasi per Wilayah' : 'Kasus Terkini'}
         description={
           tab === 'regions'
-            ? selectedYear === '2026'
-              ? 'Menampilkan insiden terdokumentasi per wilayah pada periode terpilih.'
-              : 'Data resmi rilis akhir tahun dari 5 satuan Polres/Polresta di bawah Polda DIY.'
-            : 'Daftar insiden kriminalitas riil terverifikasi dari rilis kepolisian dan media kredibel DIY.'
+            ? 'Ringkasan kasus tiap wilayah hukum Polres.'
+            : 'Daftar kejadian terbaru yang terverifikasi.'
         }
         action={
           <div className={styles.tabs} role="tablist" aria-label="Pilih tabel ringkasan">

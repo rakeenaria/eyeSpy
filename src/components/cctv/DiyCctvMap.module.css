@@ -13,7 +13,7 @@
   overflow: hidden;
   border: 1px solid var(--card-border, var(--border-default));
   box-shadow: var(--card-shadow, var(--shadow-xs));
-  background: #eaf3fb;
+  background: #f8fafc;
 }
 
 @media (min-width: 1680px) {

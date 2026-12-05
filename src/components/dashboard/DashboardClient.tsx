@@ -42,7 +42,7 @@ function KpiGridSkeleton() {
 function ChartCardSkeleton({ title, height = 280 }: { title: string; height?: number }) {
   return (
     <Card>
-      <CardHeader title={title} description="Memuat data dari basis data..." />
+      <CardHeader title={title} description="Memuat data..." />
       <CardBody>
         <Skeleton width="100%" height={height} radius={8} />
       </CardBody>
@@ -89,7 +89,7 @@ export function DashboardClient() {
     <div>
       <PageHeader
         title="Dashboard Analitik Kriminalitas DIY"
-        subtitle="Data resmi Polda DIY, 5 Polres/Polresta DIY, dan Pusiknas Bareskrim Polri."
+        subtitle="Ringkasan statistik dan tren keamanan D.I. Yogyakarta."
         actions={
           <div className={styles.segmented} role="tablist" aria-label="Filter tahun data">
             {YEAR_OPTIONS.map((opt) => (
@@ -167,9 +167,8 @@ export function DashboardClient() {
                   content: (
                     <footer className={styles.sourceBanner}>
                       <span>
-                        <strong>Sumber Resmi:</strong> Rilis Akhir Tahun Polda DIY, Pusiknas
-                        Bareskrim Polri, Polresta Yogyakarta, Polresta Sleman, Polres Bantul,
-                        Polres Kulon Progo, dan Polres Gunungkidul.
+                        <strong>Sumber:</strong> Polda DIY, Pusiknas Polri, dan 5 Polres/Polresta
+                        DIY.
                       </span>
                     </footer>
                   ),

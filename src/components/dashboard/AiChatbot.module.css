@@ -1,38 +1,72 @@
 .panel {
-  height: 100%;
-  min-height: 430px;
+  height: 464px;
+  min-height: 464px;
+  max-height: 464px;
+}
+
+@media (min-width: 1680px) {
+  .panel {
+    height: 504px;
+    min-height: 504px;
+    max-height: 504px;
+  }
 }
 
 .panelInner {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
+  max-height: 100%;
   height: 100%;
+  overflow: hidden;
 }
 
 .bodyStretch {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .chatContainer {
-  flex: 1 1 auto;
-  min-height: 365px;
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .messages {
   flex: 1 1 0;
-  min-height: 295px;
-  overflow-y: auto;
-  padding: 16px 18px;
+  min-height: 0;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(37, 99, 235, 0.32) transparent;
+  padding: 16px 14px 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.messages::-webkit-scrollbar-thumb {
+  background: rgba(37, 99, 235, 0.28);
+  border-radius: 999px;
+}
+
+.messages::-webkit-scrollbar-thumb:hover {
+  background: rgba(37, 99, 235, 0.52);
 }
 
 .msgRow {
@@ -136,10 +170,9 @@
 }
 
 @media (max-width: 1024px) {
-  .chatContainer {
-    height: 390px;
-  }
-  .messages {
-    min-height: 0;
+  .panel {
+    height: 430px;
+    min-height: 430px;
+    max-height: 430px;
   }
 }

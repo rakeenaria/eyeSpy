@@ -183,7 +183,7 @@ export function CctvCatalogClient() {
     <div>
       <PageHeader
         title="Peta & Daftar CCTV Publik DIY"
-        subtitle="Pemantauan langsung jaringan CCTV Pemkot Yogyakarta dan titik sebaran CCTV Provinsi DIY."
+        subtitle="Pantau siaran langsung kamera CCTV publik di DIY."
         actions={
           <div className={styles.viewTabs} role="tablist" aria-label="Mode tampilan CCTV">
             <button
@@ -310,7 +310,7 @@ export function CctvCatalogClient() {
           <BentoCard id="cctv-inspector" tiltStrength={3}>
             <CardHeader
               title="Pratinjau Siaran Kamera"
-              description="Klik titik kamera di peta DIY untuk menonton siaran langsung."
+              description="Pilih titik di peta untuk menonton."
               action={
                 selectedCamera ? (
                   <Badge tone={selectedCamera.connected ? 'success' : 'danger'} withDot>

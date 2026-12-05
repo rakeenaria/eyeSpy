@@ -148,9 +148,7 @@ export function ReportIncidentForm({
       <div className={styles.embeddedWrap}>
         <div className={styles.embeddedHeader}>
           <h4 className={styles.embeddedTitle}>Laporkan Kejadian Terpantau</h4>
-          <p className={styles.embeddedDesc}>
-            Laporan akan langsung tercatat beserta referensi lokasi kamera <strong>{cameraName}</strong>.
-          </p>
+          <p className={styles.embeddedDesc}>Laporkan kejadian yang terlihat di kamera ini.</p>
         </div>
         {formNode}
       </div>
@@ -161,7 +159,7 @@ export function ReportIncidentForm({
     <BentoCard id="cctv-report-form" tiltStrength={3}>
       <CardHeader
         title="Laporkan Kejadian Terpantau"
-        description="Laporan akan tercatat langsung beserta referensi titik kamera ini."
+        description="Laporkan kejadian yang terlihat di kamera."
       />
       <CardBody>{formNode}</CardBody>
     </BentoCard>

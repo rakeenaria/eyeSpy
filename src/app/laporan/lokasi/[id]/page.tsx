@@ -37,8 +37,8 @@ export default async function LokasiLaporanPage({
 
       <BentoCard id={`laporan-lokasi-${location.idTempat}`} tiltStrength={1.5}>
         <CardHeader
-          title="Riwayat Kasus pada Lokasi Ini"
-          description="Menampilkan seluruh insiden terdokumentasi dan laporan masyarakat di titik ini."
+          title="Riwayat Kasus"
+          description="Daftar kejadian yang tercatat di lokasi ini."
         />
         <CardBody padding="flush">
           <div className={styles.tableWrap}>

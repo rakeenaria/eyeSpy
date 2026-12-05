@@ -330,9 +330,7 @@ export async function getMitigationSummary(
           : cleanRegion
             ? `Polres ${cleanRegion}`
             : null;
-  const basisLabel = polresDisplayName
-    ? `Menguasai data resmi ${polresDisplayName}, Polda DIY, serta ${totalDocCount} insiden terverifikasi pada filter aktif.`
-    : `Menguasai seluruh statistik resmi Polda DIY, 5 Polres, Pusiknas Polri, serta ${totalDocCount} insiden terverifikasi pada filter aktif.`;
+  const basisLabel = 'Ringkasan pola kejahatan dan langkah pencegahan di D.I. Yogyakarta.';
 
   const [cacheRows] = await pool.query<RowDataPacket[]>(
     `SELECT content, model, created_at

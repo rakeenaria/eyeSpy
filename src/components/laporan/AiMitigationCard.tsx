@@ -11,23 +11,14 @@ interface AiMitigationCardProps {
   content: string;
   model: string;
   loading: boolean;
-  basisLabel?: string;
 }
 
-export function AiMitigationCard({
-  content,
-  model,
-  loading,
-  basisLabel,
-}: AiMitigationCardProps) {
+export function AiMitigationCard({ content, model, loading }: AiMitigationCardProps) {
   return (
     <BentoCard id="ai-mitigation" tiltStrength={2}>
       <CardHeader
         title="Analisis AI & Rekomendasi Mitigasi"
-        description={
-          basisLabel ||
-          'Menguasai seluruh statistik resmi kepolisian, pola kerawanan wilayah, dan arsip insiden kejahatan di D.I. Yogyakarta.'
-        }
+        description="Ringkasan pola kejahatan dan langkah pencegahan di D.I. Yogyakarta."
         action={
           <Badge tone="accent">
             {model === 'database-summary' ? 'Analitik AI' : 'Groq AI'}

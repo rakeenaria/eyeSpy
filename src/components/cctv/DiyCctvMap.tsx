@@ -11,7 +11,7 @@ interface DiyCctvMapProps {
   onSelect: (camera: CctvCamera) => void;
 }
 
-type BasemapMode = 'light' | 'topo' | 'satellite';
+type BasemapMode = 'white' | 'satellite';
 
 const DIY_PRESETS: { label: string; center: [number, number]; zoom: number }[] = [
   { label: 'Seluruh DIY', center: [-7.825, 110.39], zoom: 10 },
@@ -22,18 +22,9 @@ const DIY_PRESETS: { label: string; center: [number, number]; zoom: number }[] =
   { label: 'Gunung Kidul', center: [-7.967, 110.602], zoom: 11 },
 ];
 
-const BASEMAPS: Record<
-  BasemapMode,
-  { label: string; url: string; attribution: string; subdomains?: string }
-> = {
-  light: {
-    label: 'Putih–Biru',
-    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd',
-  },
-  topo: {
-    label: 'Topografi Hijau',
+const BASEMAPS: Record<BasemapMode, { label: string; url: string; attribution: string }> = {
+  white: {
+    label: 'Peta Putih',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
     attribution: 'Tiles &copy; Esri — World Topo Map',
   },
@@ -53,7 +44,7 @@ export function DiyCctvMap({ cameras, selectedSlug, onSelect }: DiyCctvMapProps)
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
-  const [basemap, setBasemap] = useState<BasemapMode>('light');
+  const [basemap, setBasemap] = useState<BasemapMode>('white');
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -76,11 +67,10 @@ export function DiyCctvMap({ cameras, selectedSlug, onSelect }: DiyCctvMapProps)
       maxBoundsViscosity: 0.7,
     });
 
-    const initialCfg = BASEMAPS.light;
+    const initialCfg = BASEMAPS.white;
     const initialLayer = L.tileLayer(initialCfg.url, {
       attribution: initialCfg.attribution,
       maxZoom: 18,
-      ...(initialCfg.subdomains ? { subdomains: initialCfg.subdomains } : {}),
     }).addTo(map);
 
     const group = L.layerGroup().addTo(map);
@@ -111,7 +101,7 @@ export function DiyCctvMap({ cameras, selectedSlug, onSelect }: DiyCctvMapProps)
     };
   }, []);
 
-  // Swap basemap cleanly when user toggles Light / Topo / Satellite
+  // Swap basemap cleanly when user toggles Peta Putih / Satelit
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -122,7 +112,6 @@ export function DiyCctvMap({ cameras, selectedSlug, onSelect }: DiyCctvMapProps)
     tileLayerRef.current = L.tileLayer(cfg.url, {
       attribution: cfg.attribution,
       maxZoom: 18,
-      ...(cfg.subdomains ? { subdomains: cfg.subdomains } : {}),
     }).addTo(map);
     tileLayerRef.current.bringToBack();
   }, [basemap]);

@@ -58,8 +58,8 @@ export default async function CctvDetailPage({
           {!camera.connected && nearbyLive.length > 0 ? (
             <BentoCard id="cctv-nearby-live" tiltStrength={2}>
               <CardHeader
-                title="Kamera Live Aktif yang Dapat Dipantau Saat Ini"
-                description="Siaran langsung aktif dari jaringan CCTV Pemkot Yogyakarta."
+                title="Kamera Aktif Lainnya"
+                description="Siaran langsung lain yang sedang aktif."
               />
               <CardBody padding="compact">
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 8 }}>

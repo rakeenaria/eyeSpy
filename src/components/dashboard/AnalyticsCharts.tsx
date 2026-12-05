@@ -70,17 +70,17 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
   ];
 
   const titleMap: Record<string, string> = {
-    all: 'Perbandingan Statistik Resmi Polda DIY',
-    '2024': 'Rincian Indikator Resmi Polda DIY',
-    '2025': 'Rincian Indikator Resmi Polda DIY',
-    '2026': 'Data Resmi Pusiknas Bareskrim Polri — Polda DIY',
+    all: 'Perbandingan Statistik Tahunan',
+    '2024': 'Rincian Indikator Kriminalitas',
+    '2025': 'Rincian Indikator Kriminalitas',
+    '2026': 'Statistik Tindak Pidana Terkini',
   };
 
   const descMap: Record<string, string> = {
-    all: 'Perbandingan total laporan dengan penyelesaian perkara resmi Polda DIY & Pusiknas Polri.',
-    '2024': 'Angka resmi Rilis Akhir Tahun Polda DIY (puncak Agustus 1.045, terendah November 860 kasus).',
-    '2025': 'Angka resmi Konferensi Pers Akhir Tahun Polda DIY dengan clearance rate 83,02%.',
-    '2026': 'Tren bulanan (+6,88%) serta sebaran TKP dominan dari 4.212 kasus tercatat.',
+    all: 'Total laporan dibanding penyelesaian perkara.',
+    '2024': 'Ringkasan indikator resmi Polda DIY.',
+    '2025': 'Ringkasan indikator resmi Polda DIY.',
+    '2026': 'Tren bulanan dan sebaran TKP utama.',
   };
 
   const singleYearSeries =
@@ -196,12 +196,8 @@ export function SecondaryChartsGrid({ data }: { data: DashboardAnalytics }) {
       content: (
         <div className={styles.cardInner}>
           <CardHeader
-            title="Sebaran per Polres / Wilayah"
-            description={
-              selectedYear === '2026'
-                ? 'Kasus spesifik terdokumentasi per wilayah hukum.'
-                : 'Data rilis resmi 5 Polres/Polresta DIY.'
-            }
+            title="Sebaran per Wilayah"
+            description="Jumlah kasus di 5 kabupaten/kota DIY."
           />
           <CardBody>
             <div className={styles.chartWrapSm}>
@@ -246,12 +242,8 @@ export function SecondaryChartsGrid({ data }: { data: DashboardAnalytics }) {
       content: (
         <div className={styles.cardInner}>
           <CardHeader
-            title="Kategori Tindak Pidana Menonjol"
-            description={
-              selectedYear === '2026'
-                ? 'Kasus spesifik terdokumentasi di wilayah hukum Polda DIY.'
-                : 'Kategori menonjol rilis resmi Polda DIY & Polres.'
-            }
+            title="Kategori Kejahatan Menonjol"
+            description="Jenis tindak pidana terbanyak."
           />
           <CardBody>
             <div className={styles.chartWrapSm}>
@@ -296,8 +288,8 @@ export function SecondaryChartsGrid({ data }: { data: DashboardAnalytics }) {
       content: (
         <div className={styles.cardInner}>
           <CardHeader
-            title="Lokasi TKP Dominan (Pusiknas)"
-            description="Sebaran TKP tertinggi di wilayah hukum Polda DIY (Pusiknas Polri)."
+            title="Lokasi TKP Dominan"
+            description="Jenis lokasi paling sering terjadi kejahatan."
           />
           <CardBody>
             <div className={styles.chartWrapSm}>
