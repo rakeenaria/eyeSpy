@@ -69,7 +69,7 @@
 
   /* Layout & Spacing */
   --nav-height: 56px;
-  --container-max: 1320px;
+  --container-max: max(calc(80% + 48px), 1228px);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

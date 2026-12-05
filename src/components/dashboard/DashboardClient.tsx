@@ -3,11 +3,13 @@
 import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import MagicBento from '@/components/ui/MagicBento';
 import { Skeleton, TableSkeletonRows } from '@/components/ui/Skeleton';
 import { YEAR_OPTIONS } from '@/lib/format';
 import type { DashboardAnalytics, YearFilter } from '@/types/eyespy';
 import { AiChatbot } from './AiChatbot';
 import { SecondaryChartsGrid, TrendChartCard } from './AnalyticsCharts';
+import { BENTO_FLUSH_STYLE, DASHBOARD_BENTO_PROPS } from './dashboardBentoConfig';
 import { HotspotTable } from './HotspotTable';
 import { KpiGrid } from './KpiGrid';
 import styles from './DashboardClient.module.css';
@@ -156,16 +158,35 @@ export function DashboardClient() {
             recentIncidents={data.recentIncidents}
           />
 
-          <footer className={styles.sourceBanner}>
-            <span>
-              <strong>Sumber Resmi:</strong> Rilis Akhir Tahun Polda DIY 2024 &amp; 2025, Pusiknas
-              Bareskrim Polri (Nov 2026), Polresta Yogyakarta, Polresta Sleman, Polres Bantul,
-              Polres Kulon Progo, dan Polres Gunungkidul.
-            </span>
-            <span>
-              *2026 YTD Pusiknas mencatat tindak pidana Jan–7 Nov 2026 (di luar laka lantas).
-            </span>
-          </footer>
+          <div className={styles.sourceWrap}>
+            <MagicBento
+              {...DASHBOARD_BENTO_PROPS}
+              items={[
+                {
+                  id: 'source-banner',
+                  content: (
+                    <footer className={styles.sourceBanner}>
+                      <span>
+                        <strong>Sumber Resmi:</strong> Rilis Akhir Tahun Polda DIY 2024 &amp; 2025,
+                        Pusiknas Bareskrim Polri (Nov 2026), Polresta Yogyakarta, Polresta Sleman,
+                        Polres Bantul, Polres Kulon Progo, dan Polres Gunungkidul.
+                      </span>
+                      <span>
+                        *2026 YTD Pusiknas mencatat tindak pidana Jan–7 Nov 2026 (di luar laka
+                        lantas).
+                      </span>
+                    </footer>
+                  ),
+                },
+              ]}
+              columns={1}
+              tiltStrength={2}
+              style={{
+                ...BENTO_FLUSH_STYLE,
+                gridAutoRows: 'auto',
+              }}
+            />
+          </div>
         </div>
       )}
     </div>

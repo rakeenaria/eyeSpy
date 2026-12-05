@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { CardBody, CardHeader } from '@/components/ui/Card';
+import MagicBento from '@/components/ui/MagicBento';
 import { formatDateShortID, formatNumber } from '@/lib/format';
 import type { IncidentListItem, RegionStat, YearFilter } from '@/types/eyespy';
+import { BENTO_FLUSH_STYLE, DASHBOARD_BENTO_PROPS } from './dashboardBentoConfig';
 import styles from './HotspotTable.module.css';
 
 interface HotspotTableProps {
@@ -22,8 +24,8 @@ export function HotspotTable({
 }: HotspotTableProps) {
   const [tab, setTab] = useState<'regions' | 'incidents'>('regions');
 
-  return (
-    <Card>
+  const tableContent = (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
       <CardHeader
         title={
           tab === 'regions'
@@ -139,6 +141,19 @@ export function HotspotTable({
           )}
         </div>
       </CardBody>
-    </Card>
+    </div>
+  );
+
+  return (
+    <MagicBento
+      {...DASHBOARD_BENTO_PROPS}
+      items={[{ id: 'hotspot-table', content: tableContent }]}
+      columns={1}
+      tiltStrength={2}
+      style={{
+        ...BENTO_FLUSH_STYLE,
+        gridAutoRows: 'auto',
+      }}
+    />
   );
 }

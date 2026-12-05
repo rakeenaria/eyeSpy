@@ -12,9 +12,11 @@ import {
   YAxis,
 } from 'recharts';
 import { Badge } from '@/components/ui/Badge';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { CardBody, CardHeader } from '@/components/ui/Card';
+import MagicBento, { type MagicBentoItem } from '@/components/ui/MagicBento';
 import { formatNumber } from '@/lib/format';
 import type { DashboardAnalytics } from '@/types/eyespy';
+import { BENTO_FLUSH_STYLE, DASHBOARD_BENTO_PROPS } from './dashboardBentoConfig';
 import styles from './AnalyticsCharts.module.css';
 
 const TOOLTIP_STYLE = {
@@ -88,8 +90,8 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
         ? year2025Breakdown
         : year2026Breakdown;
 
-  return (
-    <Card>
+  const trendContent = (
+    <div className={styles.cardInner}>
       <CardHeader
         title={titleMap[selectedYear]}
         description={descMap[selectedYear]}
@@ -120,8 +122,8 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
                   wrapperStyle={{ fontSize: 12, paddingTop: 6 }}
                   formatter={(v) => (v === 'totalKasus' ? 'Total Kasus' : 'Perkara Selesai')}
                 />
-                <Bar dataKey="totalKasus" fill="#2563EB" radius={[4, 4, 0, 0]} barSize={30} />
-                <Bar dataKey="kasusSelesai" fill="#93C5FD" radius={[4, 4, 0, 0]} barSize={30} />
+                <Bar dataKey="totalKasus" fill="#2563EB" radius={[4, 4, 0, 0]} maxBarSize={44} />
+                <Bar dataKey="kasusSelesai" fill="#93C5FD" radius={[4, 4, 0, 0]} maxBarSize={44} />
               </BarChart>
             ) : (
               <BarChart data={singleYearSeries} margin={{ top: 8, right: 12, left: -6, bottom: 0 }}>
@@ -134,7 +136,7 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
                   labelStyle={{ color: '#A1A1AA', marginBottom: 4 }}
                   formatter={(value) => [`${formatNumber(Number(value))} kasus`, 'Jumlah Resmi']}
                 />
-                <Bar dataKey="nilai" radius={[4, 4, 0, 0]} barSize={34}>
+                <Bar dataKey="nilai" radius={[4, 4, 0, 0]} maxBarSize={48}>
                   {singleYearSeries.map((entry, idx) => (
                     <Cell key={entry.label} fill={idx === 0 ? '#2563EB' : '#60A5FA'} />
                   ))}
@@ -163,7 +165,21 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
           </div>
         </div>
       </CardBody>
-    </Card>
+    </div>
+  );
+
+  return (
+    <MagicBento
+      {...DASHBOARD_BENTO_PROPS}
+      items={[{ id: 'trend-chart', content: trendContent }]}
+      columns={1}
+      tiltStrength={3.5}
+      style={{
+        ...BENTO_FLUSH_STYLE,
+        height: '100%',
+        gridAutoRows: '1fr',
+      }}
+    />
   );
 }
 
@@ -174,141 +190,165 @@ export function SecondaryChartsGrid({ data }: { data: DashboardAnalytics }) {
   const maxCat = Math.max(...categoryDistribution.map((c) => c.jumlah), 1);
   const maxTkp = Math.max(...tkpDistribution.map((t) => t.jumlah), 1);
 
+  const chartItems: MagicBentoItem[] = [
+    {
+      id: 'chart-region',
+      content: (
+        <div className={styles.cardInner}>
+          <CardHeader
+            title="Sebaran per Polres / Wilayah"
+            description={
+              selectedYear === '2026'
+                ? 'Kasus spesifik terdokumentasi YTD 2026 (rilis final Polres terbit Des 2026).'
+                : `Data rilis resmi 5 Polres/Polresta DIY (${selectedYear === 'all' ? '2024–2025' : selectedYear}).`
+            }
+          />
+          <CardBody>
+            <div className={styles.chartWrapSm}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={regionDistribution}
+                  layout="vertical"
+                  margin={{ top: 4, right: 18, left: 10, bottom: 0 }}
+                >
+                  <CartesianGrid stroke={GRID_STROKE} horizontal={false} />
+                  <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                  <YAxis
+                    type="category"
+                    dataKey="kabupaten"
+                    width={92}
+                    tick={{ fill: '#09090B', fontSize: 11.5 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    contentStyle={TOOLTIP_STYLE}
+                    itemStyle={{ color: '#F4F4F5' }}
+                    formatter={(value) => [`${formatNumber(Number(value))} kasus`, 'Jumlah']}
+                  />
+                  <Bar dataKey="totalKasus" radius={[0, 4, 4, 0]} barSize={18}>
+                    {regionDistribution.map((entry) => (
+                      <Cell
+                        key={entry.kabupaten}
+                        fill={entry.totalKasus === maxRegion ? '#2563EB' : '#93C5FD'}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </CardBody>
+        </div>
+      ),
+    },
+    {
+      id: 'chart-category',
+      content: (
+        <div className={styles.cardInner}>
+          <CardHeader
+            title="Kategori Tindak Pidana Menonjol"
+            description={
+              selectedYear === '2026'
+                ? 'Kasus spesifik terdokumentasi YTD 2026 di wilayah hukum Polda DIY.'
+                : `Kategori menonjol rilis resmi Polda DIY & Polres (${selectedYear === 'all' ? '2024–2025' : selectedYear}).`
+            }
+          />
+          <CardBody>
+            <div className={styles.chartWrapSm}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={categoryDistribution.slice(0, 6)}
+                  layout="vertical"
+                  margin={{ top: 4, right: 18, left: 8, bottom: 0 }}
+                >
+                  <CartesianGrid stroke={GRID_STROKE} horizontal={false} />
+                  <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                  <YAxis
+                    type="category"
+                    dataKey="namaJenis"
+                    width={118}
+                    tick={{ fill: '#09090B', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    contentStyle={TOOLTIP_STYLE}
+                    itemStyle={{ color: '#F4F4F5' }}
+                    formatter={(value) => [`${formatNumber(Number(value))} kasus`, 'Jumlah']}
+                  />
+                  <Bar dataKey="jumlah" radius={[0, 4, 4, 0]} barSize={16}>
+                    {categoryDistribution.slice(0, 6).map((entry) => (
+                      <Cell
+                        key={entry.namaJenis}
+                        fill={entry.jumlah === maxCat ? '#2563EB' : '#93C5FD'}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </CardBody>
+        </div>
+      ),
+    },
+    {
+      id: 'chart-tkp',
+      content: (
+        <div className={styles.cardInner}>
+          <CardHeader
+            title="Lokasi TKP Dominan (Pusiknas)"
+            description="Sebaran TKP tertinggi di wilayah hukum Polda DIY (Pusiknas Polri 2026)."
+          />
+          <CardBody>
+            <div className={styles.chartWrapSm}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={tkpDistribution}
+                  margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
+                >
+                  <CartesianGrid stroke={GRID_STROKE} vertical={false} />
+                  <XAxis
+                    dataKey="lokasiTkp"
+                    tick={{ fill: '#09090B', fontSize: 11.5 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    contentStyle={TOOLTIP_STYLE}
+                    itemStyle={{ color: '#F4F4F5' }}
+                    formatter={(value) => [`${formatNumber(Number(value))} kasus`, 'TKP Resmi']}
+                  />
+                  <Bar dataKey="jumlah" radius={[4, 4, 0, 0]} maxBarSize={56}>
+                    {tkpDistribution.map((entry) => (
+                      <Cell
+                        key={entry.lokasiTkp}
+                        fill={entry.jumlah === maxTkp ? '#2563EB' : '#93C5FD'}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </CardBody>
+        </div>
+      ),
+    },
+  ];
+
   return (
-    <section className={styles.secondaryGrid} aria-label="Distribusi wilayah, kategori, dan TKP">
-      {/* 1. Sebaran Wilayah */}
-      <Card>
-        <CardHeader
-          title="Sebaran per Polres / Wilayah"
-          description={
-            selectedYear === '2026'
-              ? 'Kasus spesifik terdokumentasi YTD 2026 (rilis final Polres terbit Des 2026).'
-              : `Data rilis resmi 5 Polres/Polresta DIY (${selectedYear === 'all' ? '2024–2025' : selectedYear}).`
-          }
-        />
-        <CardBody>
-          <div className={styles.chartWrapSm}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={regionDistribution}
-                layout="vertical"
-                margin={{ top: 4, right: 18, left: 10, bottom: 0 }}
-              >
-                <CartesianGrid stroke={GRID_STROKE} horizontal={false} />
-                <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                <YAxis
-                  type="category"
-                  dataKey="kabupaten"
-                  width={92}
-                  tick={{ fill: '#09090B', fontSize: 11.5 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
-                  itemStyle={{ color: '#F4F4F5' }}
-                  formatter={(value) => [`${formatNumber(Number(value))} kasus`, 'Jumlah']}
-                />
-                <Bar dataKey="totalKasus" radius={[0, 4, 4, 0]} barSize={18}>
-                  {regionDistribution.map((entry) => (
-                    <Cell
-                      key={entry.kabupaten}
-                      fill={entry.totalKasus === maxRegion ? '#2563EB' : '#93C5FD'}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </CardBody>
-      </Card>
-
-      {/* 2. Kategori Kejahatan */}
-      <Card>
-        <CardHeader
-          title="Kategori Tindak Pidana Menonjol"
-          description={
-            selectedYear === '2026'
-              ? 'Kasus spesifik terdokumentasi YTD 2026 di wilayah hukum Polda DIY.'
-              : `Kategori menonjol rilis resmi Polda DIY & Polres (${selectedYear === 'all' ? '2024–2025' : selectedYear}).`
-          }
-        />
-        <CardBody>
-          <div className={styles.chartWrapSm}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={categoryDistribution.slice(0, 6)}
-                layout="vertical"
-                margin={{ top: 4, right: 18, left: 8, bottom: 0 }}
-              >
-                <CartesianGrid stroke={GRID_STROKE} horizontal={false} />
-                <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                <YAxis
-                  type="category"
-                  dataKey="namaJenis"
-                  width={118}
-                  tick={{ fill: '#09090B', fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
-                  itemStyle={{ color: '#F4F4F5' }}
-                  formatter={(value) => [`${formatNumber(Number(value))} kasus`, 'Jumlah']}
-                />
-                <Bar dataKey="jumlah" radius={[0, 4, 4, 0]} barSize={16}>
-                  {categoryDistribution.slice(0, 6).map((entry) => (
-                    <Cell
-                      key={entry.namaJenis}
-                      fill={entry.jumlah === maxCat ? '#2563EB' : '#93C5FD'}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </CardBody>
-      </Card>
-
-      {/* 3. Lokasi TKP Terbanyak (Data Resmi Pusiknas Bareskrim Polri) */}
-      <Card>
-        <CardHeader
-          title="Lokasi TKP Dominan (Pusiknas)"
-          description="Sebaran TKP tertinggi di wilayah hukum Polda DIY (Pusiknas Polri 2026)."
-        />
-        <CardBody>
-          <div className={styles.chartWrapSm}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={tkpDistribution}
-                margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
-              >
-                <CartesianGrid stroke={GRID_STROKE} vertical={false} />
-                <XAxis
-                  dataKey="lokasiTkp"
-                  tick={{ fill: '#09090B', fontSize: 11.5 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
-                  itemStyle={{ color: '#F4F4F5' }}
-                  formatter={(value) => [`${formatNumber(Number(value))} kasus`, 'TKP Resmi']}
-                />
-                <Bar dataKey="jumlah" radius={[4, 4, 0, 0]} barSize={44}>
-                  {tkpDistribution.map((entry) => (
-                    <Cell
-                      key={entry.lokasiTkp}
-                      fill={entry.jumlah === maxTkp ? '#2563EB' : '#93C5FD'}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </CardBody>
-      </Card>
+    <section className={styles.secondarySection} aria-label="Distribusi wilayah, kategori, dan TKP">
+      <MagicBento
+        {...DASHBOARD_BENTO_PROPS}
+        items={chartItems}
+        columns={3}
+        minCellWidth={340}
+        tiltStrength={4}
+        style={{
+          ...BENTO_FLUSH_STYLE,
+          gridAutoRows: 'auto',
+        }}
+      />
     </section>
   );
 }

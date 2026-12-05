@@ -8,6 +8,16 @@
   height: 245px;
 }
 
+@media (min-width: 1680px) {
+  .chartWrap {
+    height: 320px;
+  }
+
+  .chartWrapSm {
+    height: 270px;
+  }
+}
+
 .legendRow {
   display: flex;
   align-items: center;
@@ -57,17 +67,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-.secondaryGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 20px;
+.cardInner {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
 }
 
-@media (max-width: 1120px) {
-  .secondaryGrid {
-    grid-template-columns: 1fr;
-  }
+.secondarySection {
+  margin-bottom: 20px;
 }
 
 @media (max-width: 600px) {

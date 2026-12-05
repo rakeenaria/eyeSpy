@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Send } from 'lucide-react';
+import { BentoCard } from '@/components/ui/BentoBox';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { CardBody, CardHeader } from '@/components/ui/Card';
 import type { CrimeTypeOption } from '@/types/eyespy';
 import styles from './ReportIncidentForm.module.css';
 
@@ -64,7 +65,7 @@ export function ReportIncidentForm({
   }
 
   return (
-    <Card>
+    <BentoCard id="cctv-report-form" tiltStrength={3}>
       <CardHeader
         title="Laporkan Kejadian Terpantau"
         description="Laporan akan tercatat langsung di basis data laporan eyeSpy beserta referensi kamera ini."
@@ -125,6 +126,6 @@ export function ReportIncidentForm({
           </Button>
         </form>
       </CardBody>
-    </Card>
+    </BentoCard>
   );
 }

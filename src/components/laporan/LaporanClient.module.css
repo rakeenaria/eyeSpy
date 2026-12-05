@@ -10,12 +10,6 @@
   gap: 10px;
   flex-wrap: wrap;
   padding: 14px 16px;
-  background: var(--card-bg, var(--bg-surface));
-  border: 1px solid var(--card-border, var(--border-default));
-  backdrop-filter: var(--card-blur, none);
-  -webkit-backdrop-filter: var(--card-blur, none);
-  box-shadow: var(--card-shadow, var(--shadow-xs));
-  border-radius: var(--radius-lg);
 }
 
 .tabs {
@@ -149,8 +143,14 @@
 }
 
 .chronoCell {
-  max-width: 340px;
+  max-width: 520px;
   line-height: 1.45;
+}
+
+@media (min-width: 1680px) {
+  .chronoCell {
+    max-width: 720px;
+  }
 }
 
 .alignRight {

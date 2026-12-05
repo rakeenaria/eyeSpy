@@ -1,7 +1,7 @@
 .kpiSkeletonCard {
   background: var(--card-bg, var(--bg-surface));
   border: 1px solid var(--card-border, var(--border-default));
-  border-radius: var(--radius-lg);
+  border-radius: 20px;
   box-shadow: var(--card-shadow, var(--shadow-xs));
   backdrop-filter: var(--card-blur, none);
   -webkit-backdrop-filter: var(--card-blur, none);
@@ -53,15 +53,19 @@
   align-items: stretch;
 }
 
-.sourceBanner {
+@media (min-width: 1680px) {
+  .mainRow {
+    grid-template-columns: minmax(0, 1.55fr) minmax(460px, 760px);
+    gap: 20px;
+  }
+}
+
+.sourceWrap {
   margin-top: 20px;
-  padding: 12px 16px;
-  background: var(--card-bg, var(--bg-surface));
-  border: 1px solid var(--card-border, var(--border-default));
-  backdrop-filter: var(--card-blur, none);
-  -webkit-backdrop-filter: var(--card-blur, none);
-  box-shadow: var(--card-shadow, var(--shadow-xs));
-  border-radius: var(--radius-md);
+}
+
+.sourceBanner {
+  padding: 13px 18px;
   font-size: 12px;
   color: var(--text-secondary);
   display: flex;

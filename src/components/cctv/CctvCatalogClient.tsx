@@ -16,8 +16,10 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
+import { BENTO_DEFAULT_PROPS, BENTO_FLUSH_STYLE, BentoCard } from '@/components/ui/BentoBox';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { CardBody, CardHeader } from '@/components/ui/Card';
+import MagicBento, { type MagicBentoItem } from '@/components/ui/MagicBento';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { formatNumber } from '@/lib/format';
 import type { CctvCamera, CctvCatalogResponse } from '@/types/eyespy';
@@ -103,6 +105,82 @@ export function CctvCatalogClient() {
   const safePage = Math.min(page, totalPages);
   const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
+  const statsItems: MagicBentoItem[] = [
+    {
+      id: 'cctv-stat-total',
+      content: (
+        <div className={styles.statCard}>
+          <span className={styles.statLabel}>Total Titik Kamera di DIY</span>
+          {loading ? (
+            <Skeleton width={56} height={24} />
+          ) : (
+            <span className={styles.statValue}>{formatNumber(catalog?.totalCount ?? 0)}</span>
+          )}
+        </div>
+      ),
+    },
+    {
+      id: 'cctv-stat-live',
+      content: (
+        <div className={styles.statCard}>
+          <span className={styles.statLabel}>Siaran Live Aktif (HLS)</span>
+          {loading ? (
+            <Skeleton width={56} height={24} />
+          ) : (
+            <span className={`${styles.statValue} ${styles.statOnline}`}>
+              {formatNumber(catalog?.onlineCount ?? 0)}
+            </span>
+          )}
+        </div>
+      ),
+    },
+    {
+      id: 'cctv-stat-offline',
+      content: (
+        <div className={styles.statCard}>
+          <span className={styles.statLabel}>Pemeliharaan / Offline</span>
+          {loading ? (
+            <Skeleton width={56} height={24} />
+          ) : (
+            <span className={styles.statValue}>{formatNumber(catalog?.offlineCount ?? 0)}</span>
+          )}
+        </div>
+      ),
+    },
+  ];
+
+  const cameraGridItems: MagicBentoItem[] = visible.map((cam) => ({
+    id: cam.slug,
+    content: (
+      <Link
+        href={`/cctv/${encodeURIComponent(cam.slug)}`}
+        className={styles.cameraCard}
+      >
+        <div className={styles.cardTop}>
+          <span className={styles.groupName} title={cam.groupName}>
+            <MapPin size={12} />
+            <span>{cam.groupName}</span>
+          </span>
+          <Badge tone={cam.connected ? 'success' : 'danger'} withDot>
+            {cam.connected ? 'Live Aktif' : 'Pemeliharaan'}
+          </Badge>
+        </div>
+
+        <h2 className={styles.camTitle}>{cam.displayName}</h2>
+
+        <div className={styles.cardBottom}>
+          <span className="mono">
+            {cam.source === 'jogja-kota' ? 'JSS' : 'DIY'} #{cam.externalCameraId}
+          </span>
+          <span className={styles.openLabel}>
+            <span>Buka stream</span>
+            <ArrowRight size={13} />
+          </span>
+        </div>
+      </Link>
+    ),
+  }));
+
   return (
     <div>
       <PageHeader
@@ -138,113 +216,105 @@ export function CctvCatalogClient() {
         }
       />
 
-      <div className={styles.statsStrip}>
-        <div className={styles.statCard}>
-          <span className={styles.statLabel}>Total Titik Kamera di DIY</span>
-          {loading ? (
-            <Skeleton width={56} height={24} />
-          ) : (
-            <span className={styles.statValue}>{formatNumber(catalog?.totalCount ?? 0)}</span>
-          )}
-        </div>
-        <div className={styles.statCard}>
-          <span className={styles.statLabel}>Siaran Live Aktif (HLS)</span>
-          {loading ? (
-            <Skeleton width={56} height={24} />
-          ) : (
-            <span className={`${styles.statValue} ${styles.statOnline}`}>
-              {formatNumber(catalog?.onlineCount ?? 0)}
-            </span>
-          )}
-        </div>
-        <div className={styles.statCard}>
-          <span className={styles.statLabel}>Pemeliharaan / Offline</span>
-          {loading ? (
-            <Skeleton width={56} height={24} />
-          ) : (
-            <span className={styles.statValue}>{formatNumber(catalog?.offlineCount ?? 0)}</span>
-          )}
-        </div>
+      <div className={styles.statsWrap}>
+        <MagicBento
+          {...BENTO_DEFAULT_PROPS}
+          items={statsItems}
+          columns={3}
+          minCellWidth={220}
+          style={{
+            ...BENTO_FLUSH_STYLE,
+            gridAutoRows: 'auto',
+          }}
+        />
       </div>
 
       {catalog?.diyPortalMaintenance ? (
-        <div className={styles.notice} role="status">
-          <AlertCircle size={15} style={{ flexShrink: 0 }} />
-          <span>
-            <strong>{formatNumber(catalog.onlineCount)} kamera Pemkot Yogyakarta (JSS)</strong>{' '}
-            aktif streaming langsung. Portal provinsi <code>cctv.jogjaprov.go.id</code> saat ini
-            berstatus pemeliharaan, sehingga titik kabupaten lain tetap tampil di peta dan akan
-            aktif otomatis saat portal DIY pulih.
-          </span>
+        <div className={styles.noticeWrap}>
+          <BentoCard id="cctv-notice" tiltStrength={1.5}>
+            <div className={styles.notice} role="status">
+              <AlertCircle size={15} style={{ flexShrink: 0 }} />
+              <span>
+                <strong>{formatNumber(catalog.onlineCount)} kamera Pemkot Yogyakarta (JSS)</strong>{' '}
+                aktif streaming langsung. Portal provinsi <code>cctv.jogjaprov.go.id</code> saat ini
+                berstatus pemeliharaan, sehingga titik kabupaten lain tetap tampil di peta dan akan
+                aktif otomatis saat portal DIY pulih.
+              </span>
+            </div>
+          </BentoCard>
         </div>
       ) : null}
 
-      <div className={styles.toolbar}>
-        <div className={styles.searchWrap}>
-          <Search size={15} className={styles.searchIcon} />
-          <input
-            type="search"
-            className={styles.searchInput}
-            placeholder="Cari Tugu, Malioboro, simpang, atau kecamatan..."
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            aria-label="Cari kamera CCTV"
-          />
-        </div>
+      <div className={styles.toolbarWrap}>
+        <BentoCard id="cctv-toolbar" tiltStrength={1.5}>
+          <div className={styles.toolbar}>
+            <div className={styles.searchWrap}>
+              <Search size={15} className={styles.searchIcon} />
+              <input
+                type="search"
+                className={styles.searchInput}
+                placeholder="Cari Tugu, Malioboro, simpang, atau kecamatan..."
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
+                aria-label="Cari kamera CCTV"
+              />
+            </div>
 
-        <select
-          className={styles.select}
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value as 'all' | 'online' | 'offline');
-            setPage(1);
-          }}
-          aria-label="Filter status kamera"
-        >
-          <option value="all">
-            Semua Status {catalog ? `(${formatNumber(catalog.totalCount)})` : ''}
-          </option>
-          <option value="online">
-            Live Aktif {catalog ? `(${formatNumber(catalog.onlineCount)})` : ''}
-          </option>
-          <option value="offline">
-            Pemeliharaan {catalog ? `(${formatNumber(catalog.offlineCount)})` : ''}
-          </option>
-        </select>
+            <select
+              className={styles.select}
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as 'all' | 'online' | 'offline');
+                setPage(1);
+              }}
+              aria-label="Filter status kamera"
+            >
+              <option value="all">
+                Semua Status {catalog ? `(${formatNumber(catalog.totalCount)})` : ''}
+              </option>
+              <option value="online">
+                Live Aktif {catalog ? `(${formatNumber(catalog.onlineCount)})` : ''}
+              </option>
+              <option value="offline">
+                Pemeliharaan {catalog ? `(${formatNumber(catalog.offlineCount)})` : ''}
+              </option>
+            </select>
 
-        <select
-          className={styles.select}
-          value={groupFilter}
-          onChange={(e) => {
-            setGroupFilter(e.target.value);
-            setPage(1);
-          }}
-          aria-label="Filter pengelola atau wilayah"
-        >
-          <option value="all">Semua Pengelola / Kecamatan</option>
-          {(catalog?.groups ?? []).map((g) => (
-            <option key={g} value={g}>
-              {g}
-            </option>
-          ))}
-        </select>
+            <select
+              className={styles.select}
+              value={groupFilter}
+              onChange={(e) => {
+                setGroupFilter(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Filter pengelola atau wilayah"
+            >
+              <option value="all">Semua Pengelola / Kecamatan</option>
+              {(catalog?.groups ?? []).map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
 
-        <a
-          href="https://cctv.jogjakota.go.id/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.extLink}
-        >
-          <span>Portal Jogja</span>
-          <ExternalLink size={12} />
-        </a>
+            <a
+              href="https://cctv.jogjakota.go.id/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.extLink}
+            >
+              <span>Portal Jogja</span>
+              <ExternalLink size={12} />
+            </a>
 
-        <span className={styles.resultMeta}>
-          {loading ? 'Memuat titik...' : `${formatNumber(filtered.length)} titik`}
-        </span>
+            <span className={styles.resultMeta}>
+              {loading ? 'Memuat titik...' : `${formatNumber(filtered.length)} titik`}
+            </span>
+          </div>
+        </BentoCard>
       </div>
 
       {viewMode === 'map' ? (
@@ -255,7 +325,7 @@ export function CctvCatalogClient() {
             onSelect={(cam) => setSelectedCamera(cam)}
           />
 
-          <Card>
+          <BentoCard id="cctv-inspector" tiltStrength={3}>
             <CardHeader
               title="Pratinjau Siaran Kamera"
               description="Klik titik kamera di peta DIY untuk menonton siaran langsung."
@@ -352,12 +422,12 @@ export function CctvCatalogClient() {
                 </p>
               )}
             </CardBody>
-          </Card>
+          </BentoCard>
         </div>
       ) : loading ? (
         <div className={styles.grid}>
           {Array.from({ length: 9 }).map((_, i) => (
-            <div key={i} className={styles.cameraCard}>
+            <div key={i} className={styles.cameraSkeletonCard}>
               <Skeleton width="60%" height={14} />
               <Skeleton width="90%" height={20} />
               <Skeleton width="100%" height={12} />
@@ -365,43 +435,26 @@ export function CctvCatalogClient() {
           ))}
         </div>
       ) : visible.length === 0 ? (
-        <div className={styles.empty}>
-          <h3>Tidak ada kamera yang sesuai</h3>
-          <p>Ubah kata kunci pencarian atau filter status untuk melihat kamera lainnya.</p>
-        </div>
+        <BentoCard id="cctv-empty" tiltStrength={2}>
+          <div className={styles.empty}>
+            <h3>Tidak ada kamera yang sesuai</h3>
+            <p>Ubah kata kunci pencarian atau filter status untuk melihat kamera lainnya.</p>
+          </div>
+        </BentoCard>
       ) : (
         <>
-          <div className={styles.grid}>
-            {visible.map((cam) => (
-              <Link
-                key={cam.slug}
-                href={`/cctv/${encodeURIComponent(cam.slug)}`}
-                className={styles.cameraCard}
-              >
-                <div className={styles.cardTop}>
-                  <span className={styles.groupName} title={cam.groupName}>
-                    <MapPin size={12} />
-                    <span>{cam.groupName}</span>
-                  </span>
-                  <Badge tone={cam.connected ? 'success' : 'danger'} withDot>
-                    {cam.connected ? 'Live Aktif' : 'Pemeliharaan'}
-                  </Badge>
-                </div>
-
-                <h2 className={styles.camTitle}>{cam.displayName}</h2>
-
-                <div className={styles.cardBottom}>
-                  <span className="mono">
-                    {cam.source === 'jogja-kota' ? 'JSS' : 'DIY'} #{cam.externalCameraId}
-                  </span>
-                  <span className={styles.openLabel}>
-                    <span>Buka stream</span>
-                    <ArrowRight size={13} />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <MagicBento
+            {...BENTO_DEFAULT_PROPS}
+            items={cameraGridItems}
+            columns={3}
+            minCellWidth={260}
+            gap={14}
+            tiltStrength={4.5}
+            style={{
+              ...BENTO_FLUSH_STYLE,
+              gridAutoRows: 'auto',
+            }}
+          />
 
           {totalPages > 1 ? (
             <div className={styles.pagination}>

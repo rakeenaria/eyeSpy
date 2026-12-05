@@ -5,7 +5,8 @@ import { CctvPlayer } from '@/components/cctv/CctvPlayer';
 import { ReportIncidentForm } from '@/components/cctv/ReportIncidentForm';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { BentoCard } from '@/components/ui/BentoBox';
+import { CardBody, CardHeader } from '@/components/ui/Card';
 import { findPublicCctvCamera } from '@/lib/services/jogja-cctv';
 import { getCrimeTypeOptions } from '@/lib/services/reports';
 import styles from './page.module.css';
@@ -55,7 +56,7 @@ export default async function CctvDetailPage({
           />
 
           {!camera.connected && nearbyLive.length > 0 ? (
-            <Card>
+            <BentoCard id="cctv-nearby-live" tiltStrength={2}>
               <CardHeader
                 title="Kamera Live Aktif yang Dapat Dipantau Saat Ini"
                 description="Siaran langsung aktif dari jaringan CCTV Pemkot Yogyakarta (JSS)."
@@ -73,7 +74,8 @@ export default async function CctvDetailPage({
                         gap: 8,
                         padding: '9px 12px',
                         borderRadius: 'var(--radius-md)',
-                        border: '1px solid var(--border-default)',
+                        border: '1px solid rgba(255, 255, 255, 0.85)',
+                        background: 'rgba(255, 255, 255, 0.55)',
                         fontSize: 12.5,
                         fontWeight: 500,
                       }}
@@ -86,7 +88,7 @@ export default async function CctvDetailPage({
                   ))}
                 </div>
               </CardBody>
-            </Card>
+            </BentoCard>
           ) : null}
         </div>
 

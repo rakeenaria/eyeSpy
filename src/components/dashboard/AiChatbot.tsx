@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Loader2, Send, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { CardBody, CardHeader } from '@/components/ui/Card';
+import MagicBento from '@/components/ui/MagicBento';
 import { MarkdownView } from '@/components/ui/MarkdownView';
 import type { ChatMessage } from '@/types/eyespy';
+import { BENTO_FLUSH_STYLE, DASHBOARD_BENTO_PROPS } from './dashboardBentoConfig';
 import styles from './AiChatbot.module.css';
 
 const QUICK_PROMPTS = [
@@ -77,8 +79,8 @@ export function AiChatbot() {
     }
   }
 
-  return (
-    <Card className={styles.panel}>
+  const chatContent = (
+    <div className={styles.panelInner}>
       <CardHeader
         title="Asisten Analitik AI"
         description="Terkoneksi langsung ke basis data MySQL DIY 2024–2026."
@@ -167,6 +169,20 @@ export function AiChatbot() {
           </form>
         </div>
       </CardBody>
-    </Card>
+    </div>
+  );
+
+  return (
+    <MagicBento
+      {...DASHBOARD_BENTO_PROPS}
+      items={[{ id: 'ai-chatbot', content: chatContent }]}
+      columns={1}
+      className={styles.panel}
+      style={{
+        ...BENTO_FLUSH_STYLE,
+        height: '100%',
+        gridAutoRows: '1fr',
+      }}
+    />
   );
 }

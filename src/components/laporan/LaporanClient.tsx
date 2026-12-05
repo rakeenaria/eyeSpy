@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { BentoCard } from '@/components/ui/BentoBox';
+import { CardBody, CardHeader } from '@/components/ui/Card';
 import { TableSkeletonRows } from '@/components/ui/Skeleton';
 import {
   MONTH_OPTIONS,
@@ -194,61 +195,63 @@ export function LaporanClient() {
         basisLabel={summary.basisLabel}
       />
 
-      <div className={styles.toolbar}>
-        <select
-          className={styles.select}
-          value={year}
-          onChange={(e) => setYear(e.target.value as YearFilter)}
-          aria-label="Filter tahun"
-        >
-          {YEAR_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              Tahun: {opt.label}
-            </option>
-          ))}
-        </select>
+      <BentoCard id="laporan-toolbar" tiltStrength={1.5}>
+        <div className={styles.toolbar}>
+          <select
+            className={styles.select}
+            value={year}
+            onChange={(e) => setYear(e.target.value as YearFilter)}
+            aria-label="Filter tahun"
+          >
+            {YEAR_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                Tahun: {opt.label}
+              </option>
+            ))}
+          </select>
 
-        <select
-          className={styles.select}
-          value={month}
-          onChange={(e) => setMonth(e.target.value)}
-          aria-label="Filter bulan"
-        >
-          {MONTH_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+          <select
+            className={styles.select}
+            value={month}
+            onChange={(e) => setMonth(e.target.value)}
+            aria-label="Filter bulan"
+          >
+            {MONTH_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
 
-        <select
-          className={styles.select}
-          value={region}
-          onChange={(e) => setRegion(e.target.value)}
-          aria-label="Filter kabupaten atau kota"
-        >
-          {REGION_OPTIONS.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </select>
+          <select
+            className={styles.select}
+            value={region}
+            onChange={(e) => setRegion(e.target.value)}
+            aria-label="Filter kabupaten atau kota"
+          >
+            {REGION_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
 
-        <div className={styles.searchWrap}>
-          <Search size={15} className={styles.searchIcon} />
-          <input
-            type="search"
-            className={styles.searchInput}
-            placeholder="Cari lokasi, kategori, atau kronologi..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label="Cari laporan"
-          />
+          <div className={styles.searchWrap}>
+            <Search size={15} className={styles.searchIcon} />
+            <input
+              type="search"
+              className={styles.searchInput}
+              placeholder="Cari lokasi, kategori, atau kronologi..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Cari laporan"
+            />
+          </div>
         </div>
-      </div>
+      </BentoCard>
 
       {viewMode === 'incidents' ? (
-        <Card>
+        <BentoCard id="laporan-incidents-table" tiltStrength={1.5}>
           <CardHeader
             title="Daftar Insiden Kriminalitas Riil (2024–2026)"
             description="Diurutkan dari kejadian terbaru beserta sumber referensi verifikasi."
@@ -300,8 +303,8 @@ export function LaporanClient() {
                             ) : null}
                           </td>
                           <td className={styles.chronoCell}>
-                            {item.keterangan.length > 105
-                              ? `${item.keterangan.slice(0, 105)}...`
+                            {item.keterangan.length > 150
+                              ? `${item.keterangan.slice(0, 150)}...`
                               : item.keterangan}
                           </td>
                           <td className={styles.alignRight}>
@@ -318,9 +321,9 @@ export function LaporanClient() {
               </div>
             )}
           </CardBody>
-        </Card>
+        </BentoCard>
       ) : (
-        <Card>
+        <BentoCard id="laporan-locations-table" tiltStrength={1.5}>
           <CardHeader
             title="Rekapitulasi per Titik Lokasi"
             description="Agregasi jumlah insiden dan variasi tindak pidana berdasarkan lokasi kejadian."
@@ -384,7 +387,7 @@ export function LaporanClient() {
               </div>
             )}
           </CardBody>
-        </Card>
+        </BentoCard>
       )}
     </div>
   );

@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type HlsType from 'hls.js';
 import { RefreshCw, VideoOff } from 'lucide-react';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
+import { BentoCard } from '@/components/ui/BentoBox';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { CardBody, CardHeader } from '@/components/ui/Card';
 import styles from './CctvPlayer.module.css';
 
 interface CctvPlayerProps {
@@ -171,7 +172,7 @@ export function CctvPlayer({
   }
 
   return (
-    <Card>
+    <BentoCard id="cctv-player" tiltStrength={2}>
       <CardHeader
         title={`Pemutar Siaran — ${cameraName}`}
         description={`Sumber: ${sourceLabel}`}
@@ -195,6 +196,6 @@ export function CctvPlayer({
           ).
         </p>
       </CardBody>
-    </Card>
+    </BentoCard>
   );
 }

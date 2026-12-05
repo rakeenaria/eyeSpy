@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
-import { Card, CardBody } from '@/components/ui/Card';
+import { BentoCard } from '@/components/ui/BentoBox';
+import { CardBody } from '@/components/ui/Card';
 import { formatDateTimeID } from '@/lib/format';
 import { getIncidentById } from '@/lib/services/reports';
 import styles from './page.module.css';
@@ -39,7 +40,7 @@ export default async function DetailLaporanPage({
         }
       />
 
-      <Card>
+      <BentoCard id={`laporan-detail-${report.id}`} tiltStrength={2}>
         <div className={styles.mediaBox}>
           <img
             src={report.gambarTempat || '/images/footage.webp'}
@@ -90,7 +91,7 @@ export default async function DetailLaporanPage({
             </div>
           ) : null}
         </CardBody>
-      </Card>
+      </BentoCard>
     </div>
   );
 }

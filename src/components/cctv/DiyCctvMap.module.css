@@ -2,11 +2,17 @@
   position: relative;
   width: 100%;
   height: 540px;
-  border-radius: var(--radius-lg);
+  border-radius: 20px;
   overflow: hidden;
   border: 1px solid var(--card-border, var(--border-default));
   box-shadow: var(--card-shadow, var(--shadow-xs));
   background: var(--bg-subtle);
+}
+
+@media (min-width: 1680px) {
+  .mapWrapper {
+    height: 620px;
+  }
 }
 
 .mapCanvas {

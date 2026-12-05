@@ -19,6 +19,13 @@
   align-items: start;
 }
 
+@media (min-width: 1680px) {
+  .detailGrid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(420px, 640px);
+    gap: 20px;
+  }
+}
+
 @media (max-width: 960px) {
   .detailGrid {
     grid-template-columns: 1fr;

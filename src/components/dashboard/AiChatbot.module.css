@@ -3,6 +3,14 @@
   min-height: 430px;
 }
 
+.panelInner {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
 .bodyStretch {
   flex: 1 1 auto;
   min-height: 0;

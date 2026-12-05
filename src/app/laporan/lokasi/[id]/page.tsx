@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { BentoCard } from '@/components/ui/BentoBox';
+import { CardBody, CardHeader } from '@/components/ui/Card';
 import { formatDateTimeID } from '@/lib/format';
 import { getLocationWithIncidents } from '@/lib/services/reports';
 import styles from './page.module.css';
@@ -34,7 +35,7 @@ export default async function LokasiLaporanPage({
         subtitle={`Wilayah ${location.kabupaten}, D.I. Yogyakarta • ${incidents.length} insiden tercatat`}
       />
 
-      <Card>
+      <BentoCard id={`laporan-lokasi-${location.idTempat}`} tiltStrength={1.5}>
         <CardHeader
           title="Riwayat Kasus pada Lokasi Ini"
           description="Menampilkan seluruh insiden terdokumentasi dan laporan masyarakat di titik ini."
@@ -92,7 +93,7 @@ export default async function LokasiLaporanPage({
             </table>
           </div>
         </CardBody>
-      </Card>
+      </BentoCard>
     </div>
   );
 }

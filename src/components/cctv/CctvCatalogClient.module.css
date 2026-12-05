@@ -1,22 +1,14 @@
-.statsStrip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+.statsWrap {
   margin-bottom: 16px;
 }
 
 .statCard {
-  background: var(--card-bg, var(--bg-surface));
-  border: 1px solid var(--card-border, var(--border-default));
-  backdrop-filter: var(--card-blur, none);
-  -webkit-backdrop-filter: var(--card-blur, none);
-  box-shadow: var(--card-shadow, var(--shadow-xs));
-  border-radius: var(--radius-lg);
-  padding: 14px 18px;
+  padding: 15px 18px;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+  height: 100%;
 }
 
 .statLabel {
@@ -36,20 +28,21 @@
   color: var(--status-ok-fg);
 }
 
+.noticeWrap {
+  margin-bottom: 14px;
+}
+
 .notice {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--card-border, var(--border-default));
-  background: var(--card-bg, var(--bg-surface));
-  backdrop-filter: var(--card-blur, none);
-  -webkit-backdrop-filter: var(--card-blur, none);
-  box-shadow: var(--card-shadow, var(--shadow-xs));
+  padding: 11px 16px;
   color: var(--text-secondary);
   font-size: 12.5px;
-  margin-bottom: 14px;
+}
+
+.toolbarWrap {
+  margin-bottom: 16px;
 }
 
 .toolbar {
@@ -58,13 +51,6 @@
   gap: 10px;
   flex-wrap: wrap;
   padding: 12px 14px;
-  background: var(--card-bg, var(--bg-surface));
-  border: 1px solid var(--card-border, var(--border-default));
-  backdrop-filter: var(--card-blur, none);
-  -webkit-backdrop-filter: var(--card-blur, none);
-  box-shadow: var(--card-shadow, var(--shadow-xs));
-  border-radius: var(--radius-lg);
-  margin-bottom: 16px;
 }
 
 .viewTabs {
@@ -277,22 +263,24 @@
 }
 
 .cameraCard {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.cameraSkeletonCard {
   background: var(--card-bg, var(--bg-surface));
   border: 1px solid var(--card-border, var(--border-default));
   backdrop-filter: var(--card-blur, none);
   -webkit-backdrop-filter: var(--card-blur, none);
   box-shadow: var(--card-shadow, var(--shadow-xs));
-  border-radius: var(--radius-lg);
+  border-radius: 20px;
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  transition: border-color var(--ease-fast), box-shadow var(--ease-fast);
-}
-
-.cameraCard:hover {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-sm);
 }
 
 .cardTop {
@@ -366,12 +354,6 @@
 }
 
 .empty {
-  background: var(--card-bg, var(--bg-surface));
-  border: 1px solid var(--card-border, var(--border-default));
-  backdrop-filter: var(--card-blur, none);
-  -webkit-backdrop-filter: var(--card-blur, none);
-  box-shadow: var(--card-shadow, var(--shadow-xs));
-  border-radius: var(--radius-lg);
   padding: 40px 24px;
   text-align: center;
   color: var(--text-muted);
@@ -407,6 +389,21 @@
 .extLink:hover {
   border-color: var(--accent);
   background: rgba(255, 255, 255, 0.78);
+}
+
+@media (min-width: 1680px) {
+  .mapLayout {
+    grid-template-columns: minmax(0, 1.75fr) minmax(420px, 600px);
+    gap: 20px;
+  }
+
+  .mapPlaceholder {
+    height: 620px;
+  }
+
+  .quickList {
+    max-height: 295px;
+  }
 }
 
 @media (max-width: 1080px) {

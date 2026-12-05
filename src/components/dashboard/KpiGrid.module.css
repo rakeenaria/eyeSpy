@@ -1,21 +1,13 @@
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+.section {
   margin-bottom: 20px;
 }
 
 .card {
-  background: var(--card-bg, var(--bg-surface));
-  border: 1px solid var(--card-border, var(--border-default));
-  border-radius: var(--radius-lg);
-  box-shadow: var(--card-shadow, var(--shadow-xs));
-  backdrop-filter: var(--card-blur, none);
-  -webkit-backdrop-filter: var(--card-blur, none);
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  height: 100%;
 }
 
 .labelRow {

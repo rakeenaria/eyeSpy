@@ -1,7 +1,8 @@
 'use client';
 
 import { Badge } from '@/components/ui/Badge';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { BentoCard } from '@/components/ui/BentoBox';
+import { CardBody, CardHeader } from '@/components/ui/Card';
 import { MarkdownView } from '@/components/ui/MarkdownView';
 import { Skeleton } from '@/components/ui/Skeleton';
 import styles from './AiMitigationCard.module.css';
@@ -20,7 +21,7 @@ export function AiMitigationCard({
   basisLabel,
 }: AiMitigationCardProps) {
   return (
-    <Card>
+    <BentoCard id="ai-mitigation" tiltStrength={2}>
       <CardHeader
         title="Analisis AI & Rekomendasi Mitigasi"
         description={
@@ -50,6 +51,6 @@ export function AiMitigationCard({
           )}
         </div>
       </CardBody>
-    </Card>
+    </BentoCard>
   );
 }
