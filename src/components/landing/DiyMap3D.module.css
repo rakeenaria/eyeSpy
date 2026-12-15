@@ -1,0 +1,253 @@
+/* ============================================================================
+ * DiyMap3D — decorative semi-3D silhouette of D.I. Yogyakarta.
+ * One perspective stage → a tilted plane (preserve-3d) → stacked SVG layers.
+ * Note: never put opacity/filter/overflow on .tilt or .lift; that would
+ * flatten the 3D stack.
+ * ========================================================================== */
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.12;
+  display: grid;
+  place-items: center;
+  perspective: 1900px;
+  perspective-origin: 50% 35%;
+  pointer-events: none;
+  user-select: none;
+  animation: stageIn 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Soft halo behind the map: no hard edges, fades into the page background. */
+.glow {
+  position: absolute;
+  inset: -6% -4%;
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(closest-side at 55% 60%, rgba(37, 99, 235, 0.16), rgba(37, 99, 235, 0) 80%);
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.tilt {
+  /* Nudge left on wide layouts so the rotated plane never causes horizontal scroll. */
+  --shift: -6%;
+  position: relative;
+  width: 86%;
+  aspect-ratio: 1000 / 808;
+  transform-style: preserve-3d;
+  transform: translateX(var(--shift)) rotateX(48deg) rotateZ(-26deg);
+  animation: sway 18s ease-in-out infinite alternate;
+}
+
+/* Ground shadow — stays on the "floor" while the slab floats above it. */
+.shadow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: rgba(15, 42, 110, 0.38);
+  filter: blur(14px);
+  transform: translateZ(0);
+  animation: shadowBreathe 7s ease-in-out infinite alternate;
+}
+
+.lift {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(34px);
+  animation: float 7s ease-in-out infinite alternate;
+}
+
+/* Stacked silhouettes forming the slab's side wall. */
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateZ(var(--z));
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: translateZ(0.5px);
+}
+
+.borders path {
+  fill: none;
+  stroke: rgba(37, 99, 235, 0.55);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.sweep {
+  animation: sweep 11s linear infinite;
+}
+
+.sheen {
+  transform: skewX(-18deg);
+  animation: sheen 9s ease-in-out infinite;
+}
+
+.ring {
+  fill: none;
+  stroke: #2563eb;
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring 2.8s ease-out infinite;
+}
+
+.dot {
+  fill: #2563eb;
+  stroke: #ffffff;
+  stroke-width: 3.5;
+}
+
+/* Vertical light beam standing on a landmark, topped by a glowing "eye". */
+.beam {
+  position: absolute;
+  width: 2px;
+  height: var(--h);
+  border-radius: 2px;
+  /* Stand up from the surface (rotateX about the bottom edge), then shift so the
+     bottom centre sits exactly on the landmark point. */
+  transform-origin: 50% 100%;
+  transform: translate(-50%, -100%) rotateX(-90deg);
+  background: linear-gradient(to top, rgba(37, 99, 235, 0.9), rgba(147, 197, 253, 0.55));
+  animation: beam 3.4s ease-in-out infinite;
+}
+
+.beam::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 2.5px #2563eb,
+    0 0 16px 5px rgba(37, 99, 235, 0.5);
+}
+
+/* ---------------------------------------------------------------- Motion */
+
+@keyframes stageIn {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(var(--shift)) rotateX(46deg) rotateZ(-32deg);
+  }
+  to {
+    transform: translateX(var(--shift)) rotateX(50deg) rotateZ(-18deg);
+  }
+}
+
+@keyframes float {
+  from {
+    transform: translateZ(24px);
+  }
+  to {
+    transform: translateZ(48px);
+  }
+}
+
+@keyframes shadowBreathe {
+  from {
+    opacity: 0.9;
+    transform: translateZ(0) scale(1);
+  }
+  to {
+    opacity: 0.55;
+    transform: translateZ(0) scale(1.035);
+  }
+}
+
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sheen {
+  0% {
+    transform: translateX(0) skewX(-18deg);
+  }
+  55%,
+  100% {
+    transform: translateX(1900px) skewX(-18deg);
+  }
+}
+
+@keyframes ring {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes beam {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 960px) {
+  .tilt {
+    --shift: 0%;
+  }
+}
+
+@media (max-width: 640px) {
+  .tilt {
+    width: 78%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .tilt,
+  .lift,
+  .shadow,
+  .sweep,
+  .sheen,
+  .ring,
+  .beam {
+    animation: none;
+  }
+
+  .sheen,
+  .ring {
+    opacity: 0;
+  }
+}

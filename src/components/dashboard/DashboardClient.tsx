@@ -88,6 +88,7 @@ export function DashboardClient() {
   return (
     <div>
       <PageHeader
+        as="h2"
         title="Dashboard Analitik Kriminalitas DIY"
         subtitle="Ringkasan statistik dan tren keamanan D.I. Yogyakarta."
         actions={
