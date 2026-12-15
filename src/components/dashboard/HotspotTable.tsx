@@ -8,7 +8,7 @@ import { CardBody, CardHeader } from '@/components/ui/Card';
 import MagicBento from '@/components/ui/MagicBento';
 import { formatDateShortID, formatNumber } from '@/lib/format';
 import type { IncidentListItem, RegionStat, YearFilter } from '@/types/eyespy';
-import { BENTO_FLUSH_STYLE, DASHBOARD_BENTO_PROPS } from './dashboardBentoConfig';
+import { BENTO_FLUSH_STYLE, useDashboardBentoProps } from './dashboardBentoConfig';
 import styles from './HotspotTable.module.css';
 
 interface HotspotTableProps {
@@ -22,6 +22,7 @@ export function HotspotTable({
   regions,
   recentIncidents,
 }: HotspotTableProps) {
+  const bentoProps = useDashboardBentoProps();
   const [tab, setTab] = useState<'regions' | 'incidents'>('regions');
 
   const tableContent = (
@@ -140,7 +141,7 @@ export function HotspotTable({
 
   return (
     <MagicBento
-      {...DASHBOARD_BENTO_PROPS}
+      {...bentoProps}
       items={[{ id: 'hotspot-table', content: tableContent }]}
       columns={1}
       tiltStrength={2}

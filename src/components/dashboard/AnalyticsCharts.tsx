@@ -11,28 +11,45 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { Badge } from '@/components/ui/Badge';
 import { CardBody, CardHeader } from '@/components/ui/Card';
 import MagicBento, { type MagicBentoItem } from '@/components/ui/MagicBento';
 import { formatNumber } from '@/lib/format';
 import type { DashboardAnalytics } from '@/types/eyespy';
-import { BENTO_FLUSH_STYLE, DASHBOARD_BENTO_PROPS } from './dashboardBentoConfig';
+import { BENTO_FLUSH_STYLE, useDashboardBentoProps } from './dashboardBentoConfig';
 import styles from './AnalyticsCharts.module.css';
 
-const TOOLTIP_STYLE = {
-  backgroundColor: '#09090B',
-  border: 'none',
-  borderRadius: '6px',
-  padding: '8px 12px',
-  color: '#FFFFFF',
-  fontSize: '12px',
-  boxShadow: '0 4px 12px rgba(9,9,11,0.18)',
-};
+function useChartPalette() {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
 
-const AXIS_TICK = { fill: '#52525B', fontSize: 11 };
-const GRID_STROKE = 'rgba(15, 23, 42, 0.08)';
+  return {
+    tooltipStyle: {
+      backgroundColor: isDark ? '#141414' : '#09090B',
+      border: isDark ? '1px solid rgba(255, 255, 255, 0.14)' : 'none',
+      borderRadius: '6px',
+      padding: '8px 12px',
+      color: '#FFFFFF',
+      fontSize: '12px',
+      boxShadow: isDark ? '0 8px 24px rgba(0, 0, 0, 0.55)' : '0 4px 12px rgba(9, 9, 11, 0.18)',
+    },
+    cursorStyle: {
+      fill: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(37, 99, 235, 0.06)',
+    },
+    axisPrimary: isDark ? '#E5E5E5' : '#09090B',
+    axisMuted: isDark ? '#A3A3A3' : '#52525B',
+    gridStroke: isDark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(15, 23, 42, 0.08)',
+    legendColor: isDark ? '#D4D4D4' : '#52525B',
+    barPrimary: isDark ? '#3B82F6' : '#2563EB',
+    barMid: isDark ? '#60A5FA' : '#60A5FA',
+    barSecondary: isDark ? '#93C5FD' : '#93C5FD',
+  };
+}
 
 export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
+  const bentoProps = useDashboardBentoProps();
+  const palette = useChartPalette();
   const { selectedYear, officialStats, tkpDistribution } = data;
   const stat2024 = officialStats.find((s) => s.tahun === 2024);
   const stat2025 = officialStats.find((s) => s.tahun === 2025);
@@ -90,6 +107,8 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
         ? year2025Breakdown
         : year2026Breakdown;
 
+  const axisTickMuted = { fill: palette.axisMuted, fontSize: 11 };
+
   const trendContent = (
     <div className={styles.cardInner}>
       <CardHeader
@@ -106,39 +125,64 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
           <ResponsiveContainer width="100%" height="100%">
             {selectedYear === 'all' ? (
               <BarChart data={yearlyComparison} margin={{ top: 8, right: 12, left: -6, bottom: 0 }}>
-                <CartesianGrid stroke={GRID_STROKE} vertical={false} />
-                <XAxis dataKey="label" tick={{ fill: '#09090B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-                <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                <CartesianGrid stroke={palette.gridStroke} vertical={false} />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fill: palette.axisPrimary, fontSize: 11.5 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis tick={axisTickMuted} axisLine={false} tickLine={false} />
                 <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
+                  cursor={palette.cursorStyle}
+                  contentStyle={palette.tooltipStyle}
                   itemStyle={{ color: '#F4F4F5', padding: '1px 0' }}
-                  labelStyle={{ color: '#A1A1AA', marginBottom: 4 }}
+                  labelStyle={{ color: '#94A3B8', marginBottom: 4 }}
                   formatter={(value, name) => [
                     `${formatNumber(Number(value))} kasus`,
                     name === 'totalKasus' ? 'Total Kasus' : 'Perkara Selesai',
                   ]}
                 />
                 <Legend
-                  wrapperStyle={{ fontSize: 12, paddingTop: 6 }}
+                  wrapperStyle={{ fontSize: 12, paddingTop: 6, color: palette.legendColor }}
                   formatter={(v) => (v === 'totalKasus' ? 'Total Kasus' : 'Perkara Selesai')}
                 />
-                <Bar dataKey="totalKasus" fill="#2563EB" radius={[4, 4, 0, 0]} maxBarSize={44} />
-                <Bar dataKey="kasusSelesai" fill="#93C5FD" radius={[4, 4, 0, 0]} maxBarSize={44} />
+                <Bar
+                  dataKey="totalKasus"
+                  fill={palette.barPrimary}
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={44}
+                />
+                <Bar
+                  dataKey="kasusSelesai"
+                  fill={palette.barSecondary}
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={44}
+                />
               </BarChart>
             ) : (
               <BarChart data={singleYearSeries} margin={{ top: 8, right: 12, left: -6, bottom: 0 }}>
-                <CartesianGrid stroke={GRID_STROKE} vertical={false} />
-                <XAxis dataKey="label" tick={{ fill: '#09090B', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                <CartesianGrid stroke={palette.gridStroke} vertical={false} />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fill: palette.axisPrimary, fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis tick={axisTickMuted} axisLine={false} tickLine={false} />
                 <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
+                  cursor={palette.cursorStyle}
+                  contentStyle={palette.tooltipStyle}
                   itemStyle={{ color: '#F4F4F5' }}
-                  labelStyle={{ color: '#A1A1AA', marginBottom: 4 }}
+                  labelStyle={{ color: '#94A3B8', marginBottom: 4 }}
                   formatter={(value) => [`${formatNumber(Number(value))} kasus`, 'Jumlah Resmi']}
                 />
                 <Bar dataKey="nilai" radius={[4, 4, 0, 0]} maxBarSize={48}>
                   {singleYearSeries.map((entry, idx) => (
-                    <Cell key={entry.label} fill={idx === 0 ? '#2563EB' : '#60A5FA'} />
+                    <Cell
+                      key={entry.label}
+                      fill={idx === 0 ? palette.barPrimary : palette.barMid}
+                    />
                   ))}
                 </Bar>
               </BarChart>
@@ -170,7 +214,7 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
 
   return (
     <MagicBento
-      {...DASHBOARD_BENTO_PROPS}
+      {...bentoProps}
       items={[{ id: 'trend-chart', content: trendContent }]}
       columns={1}
       tiltStrength={3.5}
@@ -184,11 +228,14 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
 }
 
 export function SecondaryChartsGrid({ data }: { data: DashboardAnalytics }) {
-  const { regionDistribution, categoryDistribution, tkpDistribution, selectedYear } = data;
+  const bentoProps = useDashboardBentoProps();
+  const palette = useChartPalette();
+  const { regionDistribution, categoryDistribution, tkpDistribution } = data;
 
   const maxRegion = Math.max(...regionDistribution.map((r) => r.totalKasus), 1);
   const maxCat = Math.max(...categoryDistribution.map((c) => c.jumlah), 1);
   const maxTkp = Math.max(...tkpDistribution.map((t) => t.jumlah), 1);
+  const axisTickMuted = { fill: palette.axisMuted, fontSize: 11 };
 
   const chartItems: MagicBentoItem[] = [
     {
@@ -207,26 +254,32 @@ export function SecondaryChartsGrid({ data }: { data: DashboardAnalytics }) {
                   layout="vertical"
                   margin={{ top: 4, right: 18, left: 10, bottom: 0 }}
                 >
-                  <CartesianGrid stroke={GRID_STROKE} horizontal={false} />
-                  <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                  <CartesianGrid stroke={palette.gridStroke} horizontal={false} />
+                  <XAxis type="number" tick={axisTickMuted} axisLine={false} tickLine={false} />
                   <YAxis
                     type="category"
                     dataKey="kabupaten"
                     width={92}
-                    tick={{ fill: '#09090B', fontSize: 11.5 }}
+                    tick={{ fill: palette.axisPrimary, fontSize: 11.5 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
-                    contentStyle={TOOLTIP_STYLE}
+                    cursor={palette.cursorStyle}
+                    contentStyle={palette.tooltipStyle}
                     itemStyle={{ color: '#F4F4F5' }}
+                    labelStyle={{ color: '#94A3B8', marginBottom: 4 }}
                     formatter={(value) => [`${formatNumber(Number(value))} kasus`, 'Jumlah']}
                   />
                   <Bar dataKey="totalKasus" radius={[0, 4, 4, 0]} barSize={18}>
                     {regionDistribution.map((entry) => (
                       <Cell
                         key={entry.kabupaten}
-                        fill={entry.totalKasus === maxRegion ? '#2563EB' : '#93C5FD'}
+                        fill={
+                          entry.totalKasus === maxRegion
+                            ? palette.barPrimary
+                            : palette.barSecondary
+                        }
                       />
                     ))}
                   </Bar>
@@ -253,26 +306,28 @@ export function SecondaryChartsGrid({ data }: { data: DashboardAnalytics }) {
                   layout="vertical"
                   margin={{ top: 4, right: 18, left: 8, bottom: 0 }}
                 >
-                  <CartesianGrid stroke={GRID_STROKE} horizontal={false} />
-                  <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                  <CartesianGrid stroke={palette.gridStroke} horizontal={false} />
+                  <XAxis type="number" tick={axisTickMuted} axisLine={false} tickLine={false} />
                   <YAxis
                     type="category"
                     dataKey="namaJenis"
                     width={118}
-                    tick={{ fill: '#09090B', fontSize: 11 }}
+                    tick={{ fill: palette.axisPrimary, fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
-                    contentStyle={TOOLTIP_STYLE}
+                    cursor={palette.cursorStyle}
+                    contentStyle={palette.tooltipStyle}
                     itemStyle={{ color: '#F4F4F5' }}
+                    labelStyle={{ color: '#94A3B8', marginBottom: 4 }}
                     formatter={(value) => [`${formatNumber(Number(value))} kasus`, 'Jumlah']}
                   />
                   <Bar dataKey="jumlah" radius={[0, 4, 4, 0]} barSize={16}>
                     {categoryDistribution.slice(0, 6).map((entry) => (
                       <Cell
                         key={entry.namaJenis}
-                        fill={entry.jumlah === maxCat ? '#2563EB' : '#93C5FD'}
+                        fill={entry.jumlah === maxCat ? palette.barPrimary : palette.barSecondary}
                       />
                     ))}
                   </Bar>
@@ -298,24 +353,26 @@ export function SecondaryChartsGrid({ data }: { data: DashboardAnalytics }) {
                   data={tkpDistribution}
                   margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
                 >
-                  <CartesianGrid stroke={GRID_STROKE} vertical={false} />
+                  <CartesianGrid stroke={palette.gridStroke} vertical={false} />
                   <XAxis
                     dataKey="lokasiTkp"
-                    tick={{ fill: '#09090B', fontSize: 11.5 }}
+                    tick={{ fill: palette.axisPrimary, fontSize: 11.5 }}
                     axisLine={false}
                     tickLine={false}
                   />
-                  <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                  <YAxis tick={axisTickMuted} axisLine={false} tickLine={false} />
                   <Tooltip
-                    contentStyle={TOOLTIP_STYLE}
+                    cursor={palette.cursorStyle}
+                    contentStyle={palette.tooltipStyle}
                     itemStyle={{ color: '#F4F4F5' }}
+                    labelStyle={{ color: '#94A3B8', marginBottom: 4 }}
                     formatter={(value) => [`${formatNumber(Number(value))} kasus`, 'TKP Resmi']}
                   />
                   <Bar dataKey="jumlah" radius={[4, 4, 0, 0]} maxBarSize={56}>
                     {tkpDistribution.map((entry) => (
                       <Cell
                         key={entry.lokasiTkp}
-                        fill={entry.jumlah === maxTkp ? '#2563EB' : '#93C5FD'}
+                        fill={entry.jumlah === maxTkp ? palette.barPrimary : palette.barSecondary}
                       />
                     ))}
                   </Bar>
@@ -331,7 +388,7 @@ export function SecondaryChartsGrid({ data }: { data: DashboardAnalytics }) {
   return (
     <section className={styles.secondarySection} aria-label="Distribusi wilayah, kategori, dan TKP">
       <MagicBento
-        {...DASHBOARD_BENTO_PROPS}
+        {...bentoProps}
         items={chartItems}
         columns={3}
         minCellWidth={340}

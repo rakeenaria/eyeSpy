@@ -338,6 +338,7 @@ const Grainient = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
+  const redrawRef = useRef<(() => void) | null>(null);
   const palette = (Array.isArray(colors) && colors.length ? colors : DEFAULT_COLORS).slice(0, MAX_COLORS);
   const settings: Settings = {
     colors: palette.length > 1 ? palette : [palette[0], palette[0]],
@@ -651,10 +652,12 @@ const Grainient = ({
     document.addEventListener('visibilitychange', onVisibility);
     resize();
     wakeRef.current = wake;
+    redrawRef.current = draw;
 
     return () => {
       cancelAnimationFrame(raf);
       wakeRef.current = null;
+      redrawRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
@@ -671,6 +674,7 @@ const Grainient = ({
   }, []);
 
   useEffect(() => {
+    redrawRef.current?.();
     wakeRef.current?.();
   });
 

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
-import { BENTO_DEFAULT_PROPS, BENTO_FLUSH_STYLE, BentoCard } from '@/components/ui/BentoBox';
+import { BENTO_FLUSH_STYLE, BentoCard, useBentoProps } from '@/components/ui/BentoBox';
 import { Button } from '@/components/ui/Button';
 import { CardBody, CardHeader } from '@/components/ui/Card';
 import MagicBento, { type MagicBentoItem } from '@/components/ui/MagicBento';
@@ -44,6 +44,7 @@ const PAGE_SIZE = 24;
 let catalogCache: CctvCatalogResponse | null = null;
 
 export function CctvCatalogClient() {
+  const bentoProps = useBentoProps();
   const [catalog, setCatalog] = useState<CctvCatalogResponse | null>(() => catalogCache);
   const [loading, setLoading] = useState<boolean>(() => !catalogCache);
 
@@ -216,7 +217,7 @@ export function CctvCatalogClient() {
 
       <div className={styles.statsWrap}>
         <MagicBento
-          {...BENTO_DEFAULT_PROPS}
+          {...bentoProps}
           items={statsItems}
           columns={3}
           minCellWidth={220}
@@ -392,7 +393,7 @@ export function CctvCatalogClient() {
       ) : (
         <>
           <MagicBento
-            {...BENTO_DEFAULT_PROPS}
+            {...bentoProps}
             items={cameraGridItems}
             columns={3}
             minCellWidth={260}

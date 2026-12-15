@@ -37,6 +37,69 @@ button {
   cursor: pointer;
 }
 
+option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+/* Dark mode overrides for Leaflet UI chrome */
+html[data-theme='dark'] .leaflet-container {
+  background: var(--bg-canvas);
+}
+
+html[data-theme='dark'] .leaflet-bar {
+  border-color: var(--glass-border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-theme='dark'] .leaflet-bar a {
+  background-color: rgba(20, 20, 20, 0.94);
+  color: #E5E5E5;
+  border-bottom-color: var(--glass-border);
+}
+
+html[data-theme='dark'] .leaflet-bar a:hover {
+  background-color: rgba(38, 38, 38, 0.96);
+  color: #FFFFFF;
+}
+
+html[data-theme='dark'] .leaflet-bar a.leaflet-disabled {
+  background-color: rgba(20, 20, 20, 0.72);
+  color: #737373;
+}
+
+html[data-theme='dark'] .leaflet-control-attribution {
+  background: rgba(14, 14, 14, 0.8);
+  color: #A3A3A3;
+}
+
+html[data-theme='dark'] .leaflet-control-attribution a {
+  color: #D4D4D4;
+}
+
+html[data-theme='dark'] .leaflet-tooltip {
+  background-color: rgba(18, 18, 18, 0.96);
+  color: #FAFAFA;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme='dark'] .leaflet-tooltip-top::before {
+  border-top-color: rgba(18, 18, 18, 0.96);
+}
+
+html[data-theme='dark'] .leaflet-tooltip-bottom::before {
+  border-bottom-color: rgba(18, 18, 18, 0.96);
+}
+
+html[data-theme='dark'] .leaflet-tooltip-left::before {
+  border-left-color: rgba(18, 18, 18, 0.96);
+}
+
+html[data-theme='dark'] .leaflet-tooltip-right::before {
+  border-right-color: rgba(18, 18, 18, 0.96);
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -50,6 +113,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 0;
+  isolation: isolate;
   pointer-events: none;
 }
 

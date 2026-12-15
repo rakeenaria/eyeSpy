@@ -6,6 +6,35 @@
  * ========================================================================== */
 
 .stage {
+  /* Light mode map palette */
+  --map-side-top: #93c5fd;
+  --map-side-bottom: #1e40af;
+  --map-region-default: #ffffff;
+  --map-region-kulon-progo: #f4f9ff;
+  --map-region-sleman: #ffffff;
+  --map-region-kota-yogyakarta: #dcebff;
+  --map-region-bantul: #f8fbff;
+  --map-region-gunung-kidul: #edf5ff;
+  --map-grad-start: #ffffff;
+  --map-grad-start-op: 0.55;
+  --map-grad-end: #bfdbfe;
+  --map-grad-end-op: 0.35;
+  --map-sheen-color: #ffffff;
+  --map-sheen-op: 0.75;
+  --map-dot-color: #2563eb;
+  --map-dot-op: 0.2;
+  --map-sweep: #2563eb;
+  --map-sweep-op: 0.022;
+  --map-shadow: rgba(15, 42, 110, 0.38);
+  --map-border: rgba(37, 99, 235, 0.55);
+  --map-beacon: #2563eb;
+  --map-beacon-core: #ffffff;
+  --map-beacon-glow: rgba(37, 99, 235, 0.5);
+  --map-beam-bg: linear-gradient(to top, rgba(37, 99, 235, 0.9), rgba(147, 197, 253, 0.55));
+  --map-glow-bg:
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(closest-side at 55% 60%, rgba(37, 99, 235, 0.16), rgba(37, 99, 235, 0) 80%);
+
   position: relative;
   width: 100%;
   aspect-ratio: 1.12;
@@ -18,13 +47,41 @@
   animation: stageIn 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+:global(html[data-theme='dark']) .stage {
+  --map-side-top: #383838;
+  --map-side-bottom: #0d0d0d;
+  --map-region-default: #1c1c1c;
+  --map-region-kulon-progo: #181818;
+  --map-region-sleman: #202020;
+  --map-region-kota-yogyakarta: #2a2a2a;
+  --map-region-bantul: #1a1a1a;
+  --map-region-gunung-kidul: #151515;
+  --map-grad-start: #ffffff;
+  --map-grad-start-op: 0.08;
+  --map-grad-end: #000000;
+  --map-grad-end-op: 0.22;
+  --map-sheen-color: #ffffff;
+  --map-sheen-op: 0.16;
+  --map-dot-color: #a3a3a3;
+  --map-dot-op: 0.22;
+  --map-sweep: #38bdf8;
+  --map-sweep-op: 0.028;
+  --map-shadow: rgba(0, 0, 0, 0.78);
+  --map-border: rgba(255, 255, 255, 0.22);
+  --map-beacon: #38bdf8;
+  --map-beacon-core: #e0f2fe;
+  --map-beacon-glow: rgba(56, 189, 248, 0.58);
+  --map-beam-bg: linear-gradient(to top, rgba(56, 189, 248, 0.9), rgba(224, 242, 254, 0.42));
+  --map-glow-bg:
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(closest-side at 55% 60%, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 80%);
+}
+
 /* Soft halo behind the map: no hard edges, fades into the page background. */
 .glow {
   position: absolute;
   inset: -6% -4%;
-  background:
-    radial-gradient(closest-side, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 72%),
-    radial-gradient(closest-side at 55% 60%, rgba(37, 99, 235, 0.16), rgba(37, 99, 235, 0) 80%);
+  background: var(--map-glow-bg);
 }
 
 .defs {
@@ -32,6 +89,36 @@
   width: 0;
   height: 0;
   overflow: hidden;
+}
+
+.gradStart {
+  stop-color: var(--map-grad-start);
+  stop-opacity: var(--map-grad-start-op);
+}
+
+.gradEnd {
+  stop-color: var(--map-grad-end);
+  stop-opacity: var(--map-grad-end-op);
+}
+
+.sheenEdge {
+  stop-color: var(--map-sheen-color);
+  stop-opacity: 0;
+}
+
+.sheenMid {
+  stop-color: var(--map-sheen-color);
+  stop-opacity: var(--map-sheen-op);
+}
+
+.dotPattern {
+  fill: var(--map-dot-color);
+  fill-opacity: var(--map-dot-op);
+}
+
+.sweepWedge {
+  fill: var(--map-sweep);
+  fill-opacity: var(--map-sweep-op);
 }
 
 .tilt {
@@ -51,7 +138,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: rgba(15, 42, 110, 0.38);
+  fill: var(--map-shadow);
   filter: blur(14px);
   transform: translateZ(0);
   animation: shadowBreathe 7s ease-in-out infinite alternate;
@@ -71,6 +158,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  fill: color-mix(in srgb, var(--map-side-bottom) var(--t, 0%), var(--map-side-top));
   transform: translateZ(var(--z));
 }
 
@@ -85,7 +173,7 @@
 
 .borders path {
   fill: none;
-  stroke: rgba(37, 99, 235, 0.55);
+  stroke: var(--map-border);
   stroke-width: 1.8;
   stroke-linejoin: round;
 }
@@ -101,7 +189,7 @@
 
 .ring {
   fill: none;
-  stroke: #2563eb;
+  stroke: var(--map-beacon);
   stroke-width: 2.5;
   transform-box: fill-box;
   transform-origin: center;
@@ -109,8 +197,8 @@
 }
 
 .dot {
-  fill: #2563eb;
-  stroke: #ffffff;
+  fill: var(--map-beacon);
+  stroke: var(--map-beacon-core);
   stroke-width: 3.5;
 }
 
@@ -124,7 +212,7 @@
      bottom centre sits exactly on the landmark point. */
   transform-origin: 50% 100%;
   transform: translate(-50%, -100%) rotateX(-90deg);
-  background: linear-gradient(to top, rgba(37, 99, 235, 0.9), rgba(147, 197, 253, 0.55));
+  background: var(--map-beam-bg);
   animation: beam 3.4s ease-in-out infinite;
 }
 
@@ -137,10 +225,10 @@
   height: 10px;
   margin-left: -5px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--map-beacon-core);
   box-shadow:
-    0 0 0 2.5px #2563eb,
-    0 0 16px 5px rgba(37, 99, 235, 0.5);
+    0 0 0 2.5px var(--map-beacon),
+    0 0 16px 5px var(--map-beacon-glow);
 }
 
 /* ---------------------------------------------------------------- Motion */

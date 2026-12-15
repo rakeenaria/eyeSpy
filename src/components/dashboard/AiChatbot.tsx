@@ -8,7 +8,7 @@ import { CardBody, CardHeader } from '@/components/ui/Card';
 import MagicBento from '@/components/ui/MagicBento';
 import { MarkdownView } from '@/components/ui/MarkdownView';
 import type { ChatMessage } from '@/types/eyespy';
-import { BENTO_FLUSH_STYLE, DASHBOARD_BENTO_PROPS } from './dashboardBentoConfig';
+import { BENTO_FLUSH_STYLE, useDashboardBentoProps } from './dashboardBentoConfig';
 import styles from './AiChatbot.module.css';
 
 const QUICK_PROMPTS = [
@@ -25,6 +25,7 @@ const INITIAL_MESSAGE: ChatMessage = {
 };
 
 export function AiChatbot() {
+  const bentoProps = useDashboardBentoProps();
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [streamingIdx, setStreamingIdx] = useState<number>(0);
   const [input, setInput] = useState('');
@@ -195,7 +196,7 @@ export function AiChatbot() {
 
   return (
     <MagicBento
-      {...DASHBOARD_BENTO_PROPS}
+      {...bentoProps}
       items={[{ id: 'ai-chatbot', content: chatContent }]}
       columns={1}
       className={styles.panel}

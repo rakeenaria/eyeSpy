@@ -1,7 +1,7 @@
 .tabs {
   display: inline-flex;
-  background: rgba(255, 255, 255, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   padding: 2px;
   gap: 2px;
@@ -18,7 +18,7 @@
 }
 
 .tabBtnActive {
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--glass-active);
   color: var(--text-primary);
   font-weight: 600;
   box-shadow: var(--shadow-xs);
@@ -43,14 +43,14 @@
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  background: rgba(255, 255, 255, 0.38);
+  background: var(--glass-subtle);
   border-bottom: 1px solid var(--card-divider, var(--border-default));
   white-space: nowrap;
 }
 
 .table td {
   padding: 12px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  border-bottom: 1px solid var(--glass-row-border);
   color: var(--text-secondary);
   vertical-align: middle;
 }
@@ -60,7 +60,7 @@
 }
 
 .table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.42);
+  background: var(--glass-hover);
 }
 
 .primaryCell {

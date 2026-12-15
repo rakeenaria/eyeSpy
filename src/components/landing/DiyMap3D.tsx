@@ -16,26 +16,12 @@ const EXTRUSION_LAYERS = 20;
 /** Distance between stacked silhouettes, in CSS px. */
 const LAYER_GAP = 1.3;
 
-/** Side wall shades, from just below the surface down to the base. */
-const SIDE_TOP: [number, number, number] = [147, 197, 253];
-const SIDE_BOTTOM: [number, number, number] = [30, 64, 175];
-
-/** Subtle per-region tints so the five kabupaten/kota read as separate pieces. */
-const REGION_TINTS: Record<string, string> = {
-  'kulon-progo': '#F4F9FF',
-  sleman: '#FFFFFF',
-  'kota-yogyakarta': '#DCEBFF',
-  bantul: '#F8FBFF',
-  'gunung-kidul': '#EDF5FF',
-};
-
 /** Radar sweep pivot: Tugu Jogja. */
 const SWEEP_ORIGIN = DIY_BEACONS.find((b) => b.id === 'tugu') ?? { x: VB_W / 2, y: VB_H / 2 };
 const SWEEP_RADIUS = 760;
 /** Nested wedges that all share the leading edge; overlap builds a seamless fade. */
 const SWEEP_WEDGES = 16;
 const SWEEP_STEP_DEG = 3;
-const SWEEP_WEDGE_OPACITY = 0.022;
 
 /** Beam heights as a percentage of the map plane's height, so they scale with the map. */
 const BEAM_HEIGHTS: Record<string, number> = {
@@ -47,11 +33,6 @@ const BEAM_HEIGHTS: Record<string, number> = {
   parangtritis: 14,
   wonosari: 13,
 };
-
-function mixRgb(a: [number, number, number], b: [number, number, number], t: number) {
-  const ch = (i: number) => Math.round(a[i] + (b[i] - a[i]) * t);
-  return `rgb(${ch(0)} ${ch(1)} ${ch(2)})`;
-}
 
 function sweepWedge(index: number) {
   const { x: cx, y: cy } = SWEEP_ORIGIN;
@@ -67,7 +48,8 @@ function sweepWedge(index: number) {
 
 /**
  * Decorative, non-interactive semi-3D silhouette of D.I. Yogyakarta.
- * Pure CSS 3D (perspective + stacked SVG layers) so it ships no client JS.
+ * Pure CSS 3D (perspective + stacked SVG layers) so it ships no client JS,
+ * and adapts seamlessly to light/dark themes via CSS custom properties.
  */
 export function DiyMap3D() {
   return (
@@ -86,16 +68,16 @@ export function DiyMap3D() {
             <use href={`#${SHAPE_ID}`} fill="#fff" />
           </mask>
           <linearGradient id={SURFACE_GRAD_ID} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#BFDBFE" stopOpacity="0.35" />
+            <stop offset="0%" className={styles.gradStart} />
+            <stop offset="100%" className={styles.gradEnd} />
           </linearGradient>
           <linearGradient id={SHEEN_GRAD_ID} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-            <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.75" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="0%" className={styles.sheenEdge} />
+            <stop offset="50%" className={styles.sheenMid} />
+            <stop offset="100%" className={styles.sheenEdge} />
           </linearGradient>
           <pattern id={DOTS_ID} width="16" height="16" patternUnits="userSpaceOnUse">
-            <circle cx="8" cy="8" r="1.4" fill="#2563EB" fillOpacity="0.2" />
+            <circle cx="8" cy="8" r="1.4" className={styles.dotPattern} />
           </pattern>
         </defs>
       </svg>
@@ -114,9 +96,14 @@ export function DiyMap3D() {
                 className={styles.layer}
                 viewBox={VIEWBOX}
                 preserveAspectRatio="xMidYMid meet"
-                style={{ '--z': `${-(i + 1) * LAYER_GAP}px` } as CSSProperties}
+                style={
+                  {
+                    '--z': `${-(i + 1) * LAYER_GAP}px`,
+                    '--t': `${(t * 100).toFixed(1)}%`,
+                  } as CSSProperties
+                }
               >
-                <use href={`#${SHAPE_ID}`} fill={mixRgb(SIDE_TOP, SIDE_BOTTOM, t)} />
+                <use href={`#${SHAPE_ID}`} />
               </svg>
             );
           })}
@@ -125,7 +112,11 @@ export function DiyMap3D() {
             {/* Kabupaten/kota faces */}
             <g className={styles.regions}>
               {DIY_REGIONS.map((region) => (
-                <path key={region.id} d={region.d} fill={REGION_TINTS[region.id] ?? '#FFFFFF'} />
+                <path
+                  key={region.id}
+                  d={region.d}
+                  style={{ fill: `var(--map-region-${region.id}, var(--map-region-default))` }}
+                />
               ))}
             </g>
 
@@ -138,7 +129,7 @@ export function DiyMap3D() {
                 style={{ transformOrigin: `${SWEEP_ORIGIN.x}px ${SWEEP_ORIGIN.y}px` }}
               >
                 {Array.from({ length: SWEEP_WEDGES }, (_, i) => (
-                  <path key={i} d={sweepWedge(i)} fill="#2563EB" fillOpacity={SWEEP_WEDGE_OPACITY} />
+                  <path key={i} d={sweepWedge(i)} className={styles.sweepWedge} />
                 ))}
               </g>
               <rect
