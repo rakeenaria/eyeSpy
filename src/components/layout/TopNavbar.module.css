@@ -83,23 +83,6 @@
   border-radius: 2px 2px 0 0;
 }
 
-.meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.metaTag {
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-default);
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
 .menuToggle {
   display: none;
   background: transparent;
@@ -140,8 +123,7 @@
   .inner {
     padding: 0 16px;
   }
-  .navList,
-  .meta {
+  .navList {
     display: none;
   }
   .menuToggle {

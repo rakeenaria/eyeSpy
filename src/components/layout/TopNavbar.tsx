@@ -48,10 +48,6 @@ export function TopNavbar() {
           </nav>
         </div>
 
-        <div className={styles.meta}>
-          <span className={styles.metaTag}>D.I. Yogyakarta</span>
-        </div>
-
         <button
           type="button"
           className={styles.menuToggle}
