@@ -3,14 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { BarChart3, Camera, FileText, Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import styles from './TopNavbar.module.css';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Dashboard', icon: BarChart3, match: (p: string) => p === '/' },
-  { href: '/cctv', label: 'CCTV Publik', icon: Camera, match: (p: string) => p.startsWith('/cctv') },
-  { href: '/laporan', label: 'Laporan', icon: FileText, match: (p: string) => p.startsWith('/laporan') },
+  { href: '/', label: 'Dashboard', match: (p: string) => p === '/' },
+  { href: '/cctv', label: 'CCTV', match: (p: string) => p.startsWith('/cctv') },
+  { href: '/laporan', label: 'Laporan', match: (p: string) => p.startsWith('/laporan') },
 ];
 
 export function TopNavbar() {
@@ -22,34 +22,30 @@ export function TopNavbar() {
   return (
     <header className={styles.navbar}>
       <div className={styles.inner}>
-        <div className={styles.brandGroup}>
-          <Link href="/" className={styles.brand} onClick={() => setOpen(false)}>
-            <img src="/logo.png" alt="EyeSpy" className={styles.brandLogo} />
-          </Link>
+        <Link href="/" className={styles.brand} onClick={() => setOpen(false)}>
+          <img src="/logo.png" alt="EyeSpy" className={styles.brandLogo} />
+        </Link>
 
-          <nav aria-label="Navigasi utama">
-            <ul className={styles.navList}>
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active = item.match(pathname);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      prefetch={true}
-                      className={
-                        active ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
-                      }
-                    >
-                      <Icon size={15} strokeWidth={1.75} />
-                      <span>{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        </div>
+        <nav className={styles.nav} aria-label="Navigasi utama">
+          <ul className={styles.navList}>
+            {NAV_ITEMS.map((item) => {
+              const active = item.match(pathname);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    prefetch={true}
+                    className={
+                      active ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
+                    }
+                  >
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
 
         <div className={styles.actions}>
           <div className={styles.themeSwitch} role="group" aria-label="Pilih tema tampilan">
@@ -91,7 +87,6 @@ export function TopNavbar() {
       {open ? (
         <div className={styles.mobileMenu}>
           {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
             const active = item.match(pathname);
             return (
               <Link
@@ -102,7 +97,6 @@ export function TopNavbar() {
                   active ? `${styles.mobileLink} ${styles.mobileLinkActive}` : styles.mobileLink
                 }
               >
-                <Icon size={16} strokeWidth={1.75} />
                 <span>{item.label}</span>
               </Link>
             );
