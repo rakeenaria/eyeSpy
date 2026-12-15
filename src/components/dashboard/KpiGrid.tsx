@@ -4,7 +4,7 @@ import { Building2, MapPin, ShieldCheck, TrendingUp } from 'lucide-react';
 import MagicBento, { type MagicBentoItem } from '@/components/ui/MagicBento';
 import { formatNumber } from '@/lib/format';
 import type { DashboardAnalytics } from '@/types/eyespy';
-import { BENTO_FLUSH_STYLE, DASHBOARD_BENTO_PROPS } from './dashboardBentoConfig';
+import { BENTO_FLUSH_STYLE, useDashboardBentoProps } from './dashboardBentoConfig';
 import styles from './KpiGrid.module.css';
 
 interface KpiGridProps {
@@ -12,6 +12,7 @@ interface KpiGridProps {
 }
 
 export function KpiGrid({ data }: KpiGridProps) {
+  const bentoProps = useDashboardBentoProps();
   const { selectedYear, kpi, activeOfficial } = data;
   const is2026 = selectedYear === '2026';
 
@@ -99,7 +100,7 @@ export function KpiGrid({ data }: KpiGridProps) {
   return (
     <section className={styles.section} aria-label="Ringkasan metrik resmi utama">
       <MagicBento
-        {...DASHBOARD_BENTO_PROPS}
+        {...bentoProps}
         items={kpiItems}
         columns={4}
         minCellWidth={220}

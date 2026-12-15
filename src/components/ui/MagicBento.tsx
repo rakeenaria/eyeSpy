@@ -130,10 +130,10 @@ type Spring = ['rx' | 'ry' | 'tx' | 'ty', 'vrx' | 'vry' | 'vtx' | 'vty'];
 
 const THEMES: Record<'dark' | 'light', Record<string, string | number>> = {
   dark: {
-    '--mb-surface': 'linear-gradient(180deg, #1a1820 0%, #121116 100%)',
-    '--mb-edge': 'rgba(255, 255, 255, 0.07)',
-    '--mb-highlight': 'rgba(255, 255, 255, 0.06)',
-    '--mb-shadow': '0 24px 48px -28px rgba(0, 0, 0, 0.85), 0 8px 18px -12px rgba(0, 0, 0, 0.6)',
+    '--mb-surface': 'var(--card-bg, linear-gradient(180deg, #1a1820 0%, #121116 100%))',
+    '--mb-edge': 'var(--card-border, rgba(255, 255, 255, 0.07))',
+    '--mb-highlight': 'rgba(255, 255, 255, 0.08)',
+    '--mb-shadow': 'var(--card-shadow, 0 24px 48px -28px rgba(0, 0, 0, 0.85), 0 8px 18px -12px rgba(0, 0, 0, 0.6))',
     '--mb-tile': 'linear-gradient(180deg, #3a3644 0%, #27242f 100%)',
     '--mb-tile-edge': 'rgba(255, 255, 255, 0.07)',
     '--mb-tile-highlight': 'rgba(255, 255, 255, 0.12)',

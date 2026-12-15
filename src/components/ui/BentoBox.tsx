@@ -1,6 +1,7 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
+import { useMemo, type CSSProperties, type ReactNode } from 'react';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import MagicBento, { type MagicBentoProps } from './MagicBento';
 
 export const BENTO_DEFAULT_PROPS: Omit<
@@ -24,6 +25,18 @@ export const BENTO_DEFAULT_PROPS: Omit<
   glowColor: '#2563EB',
 };
 
+export function useBentoProps() {
+  const { theme } = useTheme();
+  return useMemo(
+    () => ({
+      ...BENTO_DEFAULT_PROPS,
+      theme,
+      glowColor: theme === 'dark' ? '#D4D4D4' : '#2563EB',
+    }),
+    [theme]
+  );
+}
+
 export const BENTO_FLUSH_STYLE = {
   ['--mb-pad' as string]: '0px',
   ['--mb-content-gap' as string]: '0px',
@@ -46,9 +59,11 @@ export function BentoCard({
   className,
   style,
 }: BentoCardProps) {
+  const bentoProps = useBentoProps();
+
   return (
     <MagicBento
-      {...BENTO_DEFAULT_PROPS}
+      {...bentoProps}
       items={[
         {
           id,

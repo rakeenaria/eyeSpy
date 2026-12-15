@@ -62,23 +62,12 @@ export default async function CctvDetailPage({
                 description="Siaran langsung lain yang sedang aktif."
               />
               <CardBody padding="compact">
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 8 }}>
+                <div className={styles.nearbyGrid}>
                   {nearbyLive.map((cam) => (
                     <Link
                       key={cam.slug}
                       href={`/cctv/${encodeURIComponent(cam.slug)}`}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 8,
-                        padding: '9px 12px',
-                        borderRadius: 'var(--radius-md)',
-                        border: '1px solid rgba(255, 255, 255, 0.85)',
-                        background: 'rgba(255, 255, 255, 0.55)',
-                        fontSize: 12.5,
-                        fontWeight: 500,
-                      }}
+                      className={styles.nearbyLink}
                     >
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {cam.displayName}

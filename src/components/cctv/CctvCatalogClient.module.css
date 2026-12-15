@@ -55,8 +55,8 @@
 
 .viewTabs {
   display: inline-flex;
-  background: rgba(255, 255, 255, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   padding: 2px;
   gap: 2px;
@@ -76,7 +76,7 @@
 }
 
 .viewTabActive {
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--glass-active);
   color: var(--text-primary);
   font-weight: 600;
   box-shadow: var(--shadow-xs);
@@ -101,9 +101,9 @@
   width: 100%;
   height: 36px;
   padding: 0 12px 0 34px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--glass-border-strong);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--glass-elevated);
   color: var(--text-primary);
   font-size: 13px;
   outline: none;
@@ -117,9 +117,9 @@
 .select {
   height: 36px;
   padding: 0 10px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--glass-border-strong);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--glass-elevated);
   color: var(--text-primary);
   font-size: 13px;
   outline: none;
@@ -237,8 +237,8 @@
   text-align: left;
   padding: 8px 10px;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-surface);
   font-size: 12.5px;
   color: var(--text-primary);
   transition: border-color var(--ease-fast), background-color var(--ease-fast);
@@ -388,7 +388,7 @@
 
 .extLink:hover {
   border-color: var(--accent);
-  background: rgba(255, 255, 255, 0.78);
+  background: var(--glass-elevated);
 }
 
 @media (min-width: 1680px) {

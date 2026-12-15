@@ -14,8 +14,8 @@
 .segmented {
   display: inline-flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid #FFFFFF;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-radius: var(--radius-md);
@@ -39,7 +39,7 @@
 }
 
 .segmentBtnActive {
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--glass-active);
   color: var(--text-primary);
   font-weight: 600;
   box-shadow: var(--shadow-xs);

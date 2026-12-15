@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { BarChart3, Camera, FileText, Menu, X } from 'lucide-react';
+import { BarChart3, Camera, FileText, Menu, Moon, Sun, X } from 'lucide-react';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import styles from './TopNavbar.module.css';
 
 const NAV_ITEMS = [
@@ -15,6 +16,8 @@ const NAV_ITEMS = [
 export function TopNavbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { theme, mounted, setTheme } = useTheme();
+  const isDark = mounted && theme === 'dark';
 
   return (
     <header className={styles.navbar}>
@@ -48,15 +51,41 @@ export function TopNavbar() {
           </nav>
         </div>
 
-        <button
-          type="button"
-          className={styles.menuToggle}
-          onClick={() => setOpen((prev) => !prev)}
-          aria-label={open ? 'Tutup menu' : 'Buka menu'}
-          aria-expanded={open}
-        >
-          {open ? <X size={18} /> : <Menu size={18} />}
-        </button>
+        <div className={styles.actions}>
+          <div className={styles.themeSwitch} role="group" aria-label="Pilih tema tampilan">
+            <span className={styles.themeThumb} aria-hidden="true" />
+            <button
+              type="button"
+              className={`${styles.themeOption} ${styles.themeOptionLight}`}
+              onClick={() => setTheme('light')}
+              aria-pressed={!isDark}
+              aria-label="Mode Terang"
+              title="Mode Terang"
+            >
+              <Sun size={15} strokeWidth={2} className={styles.themeIcon} />
+            </button>
+            <button
+              type="button"
+              className={`${styles.themeOption} ${styles.themeOptionDark}`}
+              onClick={() => setTheme('dark')}
+              aria-pressed={isDark}
+              aria-label="Mode Gelap"
+              title="Mode Gelap"
+            >
+              <Moon size={15} strokeWidth={2} className={styles.themeIcon} />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className={styles.menuToggle}
+            onClick={() => setOpen((prev) => !prev)}
+            aria-label={open ? 'Tutup menu' : 'Buka menu'}
+            aria-expanded={open}
+          >
+            {open ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
       </div>
 
       {open ? (
