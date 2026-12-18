@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import mysql from 'mysql2/promise';
 
-function loadEnv() {
-  const envPath = path.resolve(process.cwd(), '.env');
+function loadEnvFile(filename) {
+  const envPath = path.resolve(process.cwd(), filename);
   if (!fs.existsSync(envPath)) return;
   const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
   for (const raw of lines) {
@@ -19,6 +19,123 @@ function loadEnv() {
     if (key && !(key in process.env)) {
       process.env[key] = val;
     }
+  }
+}
+
+function loadEnv() {
+  loadEnvFile('.env.local');
+  loadEnvFile('.env');
+}
+
+function parseBooleanEnv(value) {
+  if (value === undefined || value === null) return undefined;
+  const normalized = String(value).trim().toLowerCase();
+  if (['1', 'true', 'yes', 'require', 'required', 'verify_ca', 'verify_identity'].includes(normalized)) {
+    return true;
+  }
+  if (['0', 'false', 'no', 'disabled', 'off'].includes(normalized)) {
+    return false;
+  }
+  return undefined;
+}
+
+function normalizeCaCert(raw) {
+  if (!raw || !raw.trim()) return undefined;
+  const trimmed = raw.trim();
+  if (trimmed.includes('BEGIN CERTIFICATE')) {
+    return trimmed.replace(/\\n/g, '\n');
+  }
+  try {
+    const decoded = Buffer.from(trimmed, 'base64').toString('utf8');
+    if (decoded.includes('BEGIN CERTIFICATE')) {
+      return decoded;
+    }
+  } catch {
+    // Ignore decode failure
+  }
+  return trimmed.replace(/\\n/g, '\n');
+}
+
+function getConnectionConfig() {
+  const rawUrl = (process.env.MYSQL_URL || process.env.DATABASE_URL || '').trim();
+  let host = process.env.MYSQL_HOST || '127.0.0.1';
+  let port = Number(process.env.MYSQL_PORT || 3306);
+  let user = process.env.MYSQL_USER || 'root';
+  let password = process.env.MYSQL_PASSWORD || '';
+  let database = process.env.MYSQL_DATABASE || 'eyeSpy';
+  let urlSslFlag;
+
+  if (rawUrl && /^mysql2?:\/\//i.test(rawUrl)) {
+    const parsed = new URL(rawUrl);
+    host = decodeURIComponent(parsed.hostname) || host;
+    port = parsed.port ? Number(parsed.port) : 3306;
+    user = decodeURIComponent(parsed.username) || user;
+    password = decodeURIComponent(parsed.password) || '';
+    const pathDb = decodeURIComponent(parsed.pathname.replace(/^\/+/, ''));
+    if (pathDb) database = pathDb;
+
+    const sslParam =
+      parsed.searchParams.get('ssl-mode') ??
+      parsed.searchParams.get('sslmode') ??
+      parsed.searchParams.get('ssl');
+    if (sslParam !== null) {
+      urlSslFlag = parseBooleanEnv(sslParam) ?? true;
+    }
+  }
+
+  const envSslFlag = parseBooleanEnv(process.env.MYSQL_SSL);
+  const autoCloudSsl =
+    /\.(tidbcloud\.com|aivencloud\.com|psdb\.cloud|db\.ondigitalocean\.com)$/i.test(host);
+  const useSsl = envSslFlag ?? urlSslFlag ?? autoCloudSsl;
+
+  let ssl;
+  if (useSsl) {
+    const ca = normalizeCaCert(process.env.MYSQL_CA_CERT);
+    const explicitReject = parseBooleanEnv(process.env.MYSQL_SSL_REJECT_UNAUTHORIZED);
+    const trustedPublicCa = /\.(tidbcloud\.com|psdb\.cloud)$/i.test(host);
+    const rejectUnauthorized = explicitReject ?? (Boolean(ca) || trustedPublicCa);
+    ssl = {
+      minVersion: 'TLSv1.2',
+      rejectUnauthorized,
+      ...(ca ? { ca } : {}),
+    };
+  }
+
+  return { host, port, user, password, database, ssl };
+}
+
+function stripDatabaseDirectives(sql) {
+  return sql
+    .replace(/^\s*CREATE\s+DATABASE\s+IF\s+NOT\s+EXISTS[\s\S]*?;\s*$/gim, '')
+    .replace(/^\s*USE\s+`?eyeSpy`?\s*;\s*$/gim, '');
+}
+
+async function openTargetConnection(cfg) {
+  const baseOptions = {
+    host: cfg.host,
+    port: cfg.port,
+    user: cfg.user,
+    password: cfg.password,
+    ...(cfg.ssl ? { ssl: cfg.ssl } : {}),
+    multipleStatements: true,
+    connectTimeout: 15000,
+  };
+
+  try {
+    return await mysql.createConnection({ ...baseOptions, database: cfg.database });
+  } catch (err) {
+    if (err && (err.code === 'ER_BAD_DB_ERROR' || err.errno === 1049)) {
+      const adminConn = await mysql.createConnection(baseOptions);
+      try {
+        await adminConn.query(
+          `CREATE DATABASE IF NOT EXISTS \`${cfg.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci`
+        );
+      } finally {
+        await adminConn.end();
+      }
+      return await mysql.createConnection({ ...baseOptions, database: cfg.database });
+    }
+    throw err;
   }
 }
 
@@ -53,31 +170,22 @@ async function ensureColumns(conn, database) {
 async function main() {
   loadEnv();
 
-  const host = process.env.MYSQL_HOST || '127.0.0.1';
-  const port = Number(process.env.MYSQL_PORT || 3306);
-  const user = process.env.MYSQL_USER || 'root';
-  const password = process.env.MYSQL_PASSWORD || '';
-  const database = process.env.MYSQL_DATABASE || 'eyeSpy';
+  const cfg = getConnectionConfig();
+  console.log(`→ Connecting to MySQL ${cfg.host}:${cfg.port}/${cfg.database} (SSL: ${cfg.ssl ? 'on' : 'off'})`);
 
-  const conn = await mysql.createConnection({
-    host,
-    port,
-    user,
-    password,
-    multipleStatements: true,
-  });
+  const conn = await openTargetConnection(cfg);
 
   try {
-    const schemaSql = fs.readFileSync(path.resolve(process.cwd(), 'database/schema.sql'), 'utf8');
+    const schemaSql = stripDatabaseDirectives(
+      fs.readFileSync(path.resolve(process.cwd(), 'database/schema.sql'), 'utf8')
+    );
     await conn.query(schemaSql);
     console.log('✓ Applied database/schema.sql');
 
-    await conn.query(`USE \`${database}\``);
-    await ensureColumns(conn, database);
+    await ensureColumns(conn, cfg.database);
 
-    const seedSql = fs.readFileSync(
-      path.resolve(process.cwd(), 'database/seed-real-diy-2024-2026.sql'),
-      'utf8'
+    const seedSql = stripDatabaseDirectives(
+      fs.readFileSync(path.resolve(process.cwd(), 'database/seed-real-diy-2024-2026.sql'), 'utf8')
     );
     await conn.query(seedSql);
     console.log('✓ Applied database/seed-real-diy-2024-2026.sql');

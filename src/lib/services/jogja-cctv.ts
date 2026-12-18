@@ -1,3 +1,4 @@
+import { after } from 'next/server';
 import type { PoolConnection, RowDataPacket } from 'mysql2/promise';
 import { getDbPool } from '@/lib/db/pool';
 import type { CctvCamera, CctvCatalogResponse } from '@/types/eyespy';
@@ -346,9 +347,18 @@ export async function syncAllCctvSourcesNow(): Promise<void> {
 
 function triggerBackgroundSync(): void {
   if (globalForSync.cctvBgSyncPromise) return;
-  globalForSync.cctvBgSyncPromise = syncAllCctvSourcesNow().finally(() => {
-    globalForSync.cctvBgSyncPromise = null;
-  });
+  const run = () => {
+    if (globalForSync.cctvBgSyncPromise) return globalForSync.cctvBgSyncPromise;
+    globalForSync.cctvBgSyncPromise = syncAllCctvSourcesNow().finally(() => {
+      globalForSync.cctvBgSyncPromise = null;
+    });
+    return globalForSync.cctvBgSyncPromise;
+  };
+  try {
+    after(run);
+  } catch {
+    void run();
+  }
 }
 
 function mapCameraRow(row: RowDataPacket): CctvCamera {

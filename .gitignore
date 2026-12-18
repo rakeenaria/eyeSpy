@@ -16,6 +16,7 @@
 npm-debug.log*
 
 # Local Cache & Personal Notes
+/.vercel
 /cache/
 porto.txt
 .DS_Store
