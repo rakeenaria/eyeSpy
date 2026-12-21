@@ -3,7 +3,7 @@ import styles from './LandingHero.module.css';
 
 export function LandingHero() {
   return (
-    <section className={styles.hero} aria-labelledby="landing-hero-title">
+    <section id="landing-hero" className={styles.hero} aria-labelledby="landing-hero-title">
       <div className={styles.copy}>
         <h1 id="landing-hero-title" className={styles.title}>
           Semua Mata untuk Jogja yang Lebih{' '}

@@ -1,11 +1,13 @@
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.08fr);
   align-items: center;
-  gap: 24px;
-  /* Leave the top of the dashboard peeking in so the page reads as scrollable. */
-  min-height: clamp(480px, calc(100svh - var(--nav-height) - 150px), 720px);
-  margin-bottom: 48px;
+  gap: clamp(20px, 2.8vw, 40px);
+  min-height: 100svh;
+  margin-top: calc(-1 * (var(--nav-height) + var(--shell-pad-top, 28px)));
+  padding-top: calc(var(--nav-height) + clamp(12px, 2svh, 24px));
+  padding-bottom: clamp(24px, 4svh, 48px);
+  margin-bottom: var(--shell-pad-top, 28px);
 }
 
 .copy {
@@ -15,10 +17,10 @@
 
 .title {
   margin: 0;
-  max-width: 13ch;
-  font-size: clamp(38px, 4.6vw, 70px);
+  max-width: 15ch;
+  font-size: clamp(40px, min(4.7vw, 7.8svh), 66px);
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1.06;
   letter-spacing: -0.04em;
   color: var(--text-primary);
   text-wrap: balance;
@@ -40,6 +42,8 @@
 
 .visual {
   min-width: 0;
+  width: min(100%, calc((100svh - var(--nav-height) - 80px) * 1.12));
+  justify-self: center;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -59,19 +63,23 @@
 @media (max-width: 960px) {
   .hero {
     grid-template-columns: 1fr;
-    gap: 8px;
-    min-height: 0;
-    margin-bottom: 32px;
-    padding-top: 12px;
+    align-content: center;
+    justify-items: start;
+    gap: clamp(12px, 2.5svh, 28px);
+    min-height: 100svh;
+    padding-top: calc(var(--nav-height) + clamp(16px, 3svh, 32px));
+    padding-bottom: clamp(20px, 4svh, 40px);
+    margin-bottom: var(--shell-pad-top, 20px);
   }
 
   .title {
-    max-width: 16ch;
+    max-width: 15ch;
+    font-size: clamp(32px, min(8.8vw, 6.2svh), 56px);
+    line-height: 1.06;
   }
 
   .visual {
-    max-width: 620px;
-    width: 100%;
+    width: min(100%, 560px, max(240px, calc((100svh - var(--nav-height) - 270px) * 1.12)));
     margin: 0 auto;
   }
 }

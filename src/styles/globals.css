@@ -118,17 +118,19 @@ html[data-theme='dark'] .leaflet-tooltip-right::before {
 }
 
 .page-shell {
+  --shell-pad-top: 28px;
   position: relative;
   z-index: 1;
   width: 100%;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: 28px 24px 56px;
+  padding: var(--shell-pad-top) 24px 56px;
 }
 
 @media (max-width: 768px) {
   .page-shell {
-    padding: 20px 16px 40px;
+    --shell-pad-top: 20px;
+    padding: var(--shell-pad-top) 16px 40px;
   }
 }
 

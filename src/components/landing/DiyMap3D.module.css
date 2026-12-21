@@ -123,9 +123,9 @@
 
 .tilt {
   /* Nudge left on wide layouts so the rotated plane never causes horizontal scroll. */
-  --shift: -6%;
+  --shift: -5%;
   position: relative;
-  width: 86%;
+  width: 93%;
   aspect-ratio: 1000 / 808;
   transform-style: preserve-3d;
   transform: translateX(var(--shift)) rotateX(48deg) rotateZ(-26deg);

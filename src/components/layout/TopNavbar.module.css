@@ -3,11 +3,22 @@
   top: 0;
   z-index: 50;
   height: var(--nav-height);
-  background: var(--nav-bg);
+  background-color: var(--nav-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--nav-border);
-  transition: background-color var(--ease-fast), border-color var(--ease-fast);
+  transition:
+    background-color 240ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 240ms cubic-bezier(0.2, 0, 0, 1),
+    backdrop-filter 240ms cubic-bezier(0.2, 0, 0, 1),
+    -webkit-backdrop-filter 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.navbarTransparent {
+  background-color: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
 }
 
 .inner {
@@ -246,6 +257,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .navbar,
   .themeThumb,
   .themeIcon {
     transition: none;

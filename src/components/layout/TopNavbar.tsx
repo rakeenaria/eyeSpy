@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import styles from './TopNavbar.module.css';
@@ -15,13 +15,72 @@ const NAV_ITEMS = [
 
 export function TopNavbar() {
   const pathname = usePathname();
+  const innerRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [inHero, setInHero] = useState(() => pathname === '/');
   const { theme, mounted, setTheme } = useTheme();
   const isDark = mounted && theme === 'dark';
 
+  useEffect(() => {
+    if (pathname !== '/') {
+      setInHero(false);
+      return;
+    }
+
+    let rafId = 0;
+    let mo: MutationObserver | null = null;
+
+    const update = () => {
+      rafId = 0;
+      const hero = document.getElementById('landing-hero');
+      if (!hero) {
+        setInHero(false);
+        return false;
+      }
+      const navHeight = innerRef.current?.offsetHeight || 56;
+      setInHero(hero.getBoundingClientRect().bottom > navHeight);
+      return true;
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(update);
+      }
+    };
+
+    if (!update()) {
+      mo = new MutationObserver(() => {
+        if (document.getElementById('landing-hero')) {
+          mo?.disconnect();
+          mo = null;
+          scheduleUpdate();
+        }
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    } else {
+      scheduleUpdate();
+    }
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      mo?.disconnect();
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+    };
+  }, [pathname]);
+
+  const isTransparent = pathname === '/' && inHero && !open;
+
   return (
-    <header className={styles.navbar}>
-      <div className={styles.inner}>
+    <header
+      className={
+        isTransparent ? `${styles.navbar} ${styles.navbarTransparent}` : styles.navbar
+      }
+    >
+      <div ref={innerRef} className={styles.inner}>
         <Link href="/" className={styles.brand} onClick={() => setOpen(false)}>
           <img src="/logo.png" alt="EyeSpy" className={styles.brandLogo} />
         </Link>
