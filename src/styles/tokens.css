@@ -14,27 +14,27 @@
   --bg-hover: #FAFAFA;
 
   /* Navbar */
-  --nav-bg: rgba(255, 255, 255, 0.62);
-  --nav-border: rgba(255, 255, 255, 0.85);
+  --nav-bg: rgba(241, 245, 249, 0.72);
+  --nav-border: rgba(15, 23, 42, 0.08);
 
   /* Global Frosted Glass Card Surface */
-  --card-bg: rgba(255, 255, 255, 0.5);
-  --card-border: #FFFFFF;
+  --card-bg: rgba(218, 224, 232, 0.52);
+  --card-border: rgba(15, 23, 42, 0.1);
   --card-blur: blur(16px);
-  --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-  --card-divider: rgba(255, 255, 255, 0.65);
+  --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+  --card-divider: rgba(15, 23, 42, 0.08);
 
   /* Semantic Glass Surfaces (Tables, Inputs, Tabs, Chat, Overlays) */
-  --glass-subtle: rgba(255, 255, 255, 0.38);
-  --glass-hover: rgba(255, 255, 255, 0.42);
-  --glass-surface: rgba(255, 255, 255, 0.52);
-  --glass-elevated: rgba(255, 255, 255, 0.74);
-  --glass-active: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.78);
-  --glass-border-strong: rgba(255, 255, 255, 0.9);
-  --glass-row-border: rgba(255, 255, 255, 0.5);
-  --overlay-bg: rgba(255, 255, 255, 0.88);
-  --overlay-border: rgba(255, 255, 255, 0.95);
+  --glass-subtle: rgba(15, 23, 42, 0.045);
+  --glass-hover: rgba(15, 23, 42, 0.075);
+  --glass-surface: rgba(226, 232, 240, 0.62);
+  --glass-elevated: rgba(245, 247, 250, 0.86);
+  --glass-active: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(15, 23, 42, 0.09);
+  --glass-border-strong: rgba(15, 23, 42, 0.14);
+  --glass-row-border: rgba(15, 23, 42, 0.07);
+  --overlay-bg: rgba(244, 246, 249, 0.92);
+  --overlay-border: rgba(15, 23, 42, 0.12);
 
   /* Skeleton Shimmer */
   --skeleton-base: #E4E4E7;

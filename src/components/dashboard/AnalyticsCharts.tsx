@@ -12,7 +12,6 @@ import {
   YAxis,
 } from 'recharts';
 import { useTheme } from '@/components/theme/ThemeProvider';
-import { Badge } from '@/components/ui/Badge';
 import { CardBody, CardHeader } from '@/components/ui/Card';
 import MagicBento, { type MagicBentoItem } from '@/components/ui/MagicBento';
 import { formatNumber } from '@/lib/format';
@@ -114,11 +113,6 @@ export function TrendChartCard({ data }: { data: DashboardAnalytics }) {
       <CardHeader
         title={titleMap[selectedYear]}
         description={descMap[selectedYear]}
-        action={
-          <Badge tone="neutral">
-            {selectedYear === '2026' ? 'Pusiknas Polri' : 'Resmi Polda DIY'}
-          </Badge>
-        }
       />
       <CardBody>
         <div className={styles.chartWrap}>

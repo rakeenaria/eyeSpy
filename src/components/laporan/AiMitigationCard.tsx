@@ -1,6 +1,5 @@
 'use client';
 
-import { Badge } from '@/components/ui/Badge';
 import { BentoCard } from '@/components/ui/BentoBox';
 import { CardBody, CardHeader } from '@/components/ui/Card';
 import { MarkdownView } from '@/components/ui/MarkdownView';
@@ -9,21 +8,16 @@ import styles from './AiMitigationCard.module.css';
 
 interface AiMitigationCardProps {
   content: string;
-  model: string;
+  model?: string;
   loading: boolean;
 }
 
-export function AiMitigationCard({ content, model, loading }: AiMitigationCardProps) {
+export function AiMitigationCard({ content, loading }: AiMitigationCardProps) {
   return (
     <BentoCard id="ai-mitigation" tiltStrength={2}>
       <CardHeader
         title="Analisis AI & Rekomendasi Mitigasi"
         description="Ringkasan pola kejahatan dan langkah pencegahan di D.I. Yogyakarta."
-        action={
-          <Badge tone="accent">
-            {model === 'database-summary' ? 'Analitik AI' : 'Groq AI'}
-          </Badge>
-        }
       />
       <CardBody padding="flush">
         <div className={styles.scrollArea}>

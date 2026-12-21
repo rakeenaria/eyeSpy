@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, Send, Trash2 } from 'lucide-react';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { CardBody, CardHeader } from '@/components/ui/Card';
 import MagicBento from '@/components/ui/MagicBento';
@@ -30,7 +29,6 @@ export function AiChatbot() {
   const [streamingIdx, setStreamingIdx] = useState<number>(0);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [activeModel, setActiveModel] = useState('Groq AI');
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -62,9 +60,6 @@ export function AiChatbot() {
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json.error || 'Gagal memproses pertanyaan.');
-      }
-      if (json.model) {
-        setActiveModel(json.model === 'database-live-query' ? 'Analitik AI' : 'Groq AI');
       }
       setMessages((prev) => {
         const next: ChatMessage[] = [
@@ -99,7 +94,6 @@ export function AiChatbot() {
       <CardHeader
         title="Asisten Analitik AI"
         description="Tanyakan seluruh data dan tren kejahatan di DIY."
-        action={<Badge tone="accent">{activeModel}</Badge>}
       />
       <CardBody padding="flush" className={styles.bodyStretch}>
         <div className={styles.chatContainer}>
@@ -184,10 +178,16 @@ export function AiChatbot() {
                 <Trash2 size={15} />
               </Button>
             ) : null}
-            <Button type="submit" variant="primary" disabled={loading || !input.trim()}>
-              <Send size={14} />
-              <span>Kirim</span>
-            </Button>
+            <button
+              type="submit"
+              className={styles.sendBtn}
+              disabled={loading || !input.trim()}
+            >
+              <span className={styles.sendInner}>
+                <Send size={14} className={styles.sendIcon} />
+                <span className={styles.sendLabel}>Kirim</span>
+              </span>
+            </button>
           </form>
         </div>
       </CardBody>
