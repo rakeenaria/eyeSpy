@@ -1,11 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { AppLink } from '@/components/layout/AppLink';
 import { Badge } from '@/components/ui/Badge';
 import { CardBody, CardHeader } from '@/components/ui/Card';
 import MagicBento from '@/components/ui/MagicBento';
+import { figureSource } from '@/lib/data-scope';
 import { formatDateShortID, formatNumber } from '@/lib/format';
 import type { IncidentListItem, RegionStat, YearFilter } from '@/types/eyespy';
 import { BENTO_FLUSH_STYLE, useDashboardBentoProps } from './dashboardBentoConfig';
@@ -17,6 +18,13 @@ interface HotspotTableProps {
   recentIncidents: IncidentListItem[];
 }
 
+function describeRegions(year: YearFilter): string {
+  if (figureSource(year) === 'bps') {
+    return 'Data BPS DIY, tidak bisa dibandingkan langsung dengan rilis Polres 2024–2025.';
+  }
+  return `Ringkasan kasus tiap wilayah hukum Polres${year === 'all' ? ', jumlah 2024–2025' : ''}.`;
+}
+
 export function HotspotTable({
   selectedYear,
   regions,
@@ -26,12 +34,12 @@ export function HotspotTable({
   const [tab, setTab] = useState<'regions' | 'incidents'>('regions');
 
   const tableContent = (
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <div className={styles.tableCard}>
       <CardHeader
         title={tab === 'regions' ? 'Rekapitulasi per Wilayah' : 'Kasus Terkini'}
         description={
           tab === 'regions'
-            ? 'Ringkasan kasus tiap wilayah hukum Polres.'
+            ? describeRegions(selectedYear)
             : 'Daftar kejadian terbaru yang terverifikasi.'
         }
         action={
@@ -89,10 +97,13 @@ export function HotspotTable({
                       <span className={styles.subCell}>{reg.sumberResmi}</span>
                     </td>
                     <td className={styles.alignRight}>
-                      <Link href="/laporan" className={styles.rowLink}>
+                      <AppLink
+                        href={`/laporan?year=${selectedYear}&region=${encodeURIComponent(reg.kabupaten)}`}
+                        className={styles.rowLink}
+                      >
                         <span>{reg.documentedCount} arsip</span>
                         <ArrowRight size={13} />
-                      </Link>
+                      </AppLink>
                     </td>
                   </tr>
                 ))}
@@ -124,10 +135,10 @@ export function HotspotTable({
                     </td>
                     <td>{inc.sumberReferensi ?? 'Basis Data eyeSpy'}</td>
                     <td className={styles.alignRight}>
-                      <Link href={`/laporan/${inc.id}`} className={styles.rowLink}>
+                      <AppLink href={`/laporan/${inc.id}`} className={styles.rowLink}>
                         <span>Detail</span>
                         <ArrowRight size={13} />
-                      </Link>
+                      </AppLink>
                     </td>
                   </tr>
                 ))}

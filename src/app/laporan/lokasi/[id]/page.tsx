@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { AppLink } from '@/components/layout/AppLink';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { BentoCard } from '@/components/ui/BentoBox';
@@ -25,10 +25,10 @@ export default async function LokasiLaporanPage({
 
   return (
     <div>
-      <Link href="/laporan" className={styles.backLink}>
+      <AppLink href="/laporan" className={styles.backLink}>
         <ArrowLeft size={14} />
         <span>Kembali ke Rekapitulasi Laporan</span>
-      </Link>
+      </AppLink>
 
       <PageHeader
         title={location.namaTempat}
@@ -81,10 +81,10 @@ export default async function LokasiLaporanPage({
                           : item.keterangan}
                       </td>
                       <td className={styles.alignRight}>
-                        <Link href={`/laporan/${item.id}`} className={styles.actionLink}>
+                        <AppLink href={`/laporan/${item.id}`} className={styles.actionLink}>
                           <span>Detail</span>
                           <ArrowRight size={13} />
-                        </Link>
+                        </AppLink>
                       </td>
                     </tr>
                   ))

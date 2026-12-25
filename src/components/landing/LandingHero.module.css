@@ -49,6 +49,23 @@
   justify-content: center;
 }
 
+/* Bars of 0.76em with 0.3em between them follow the title's line height of 1.06em. */
+.titleSkeleton {
+  display: grid;
+  gap: 0.3em;
+  padding: 0.15em 0;
+}
+
+/* Same box as the 3D map. */
+.visualSkeleton {
+  aspect-ratio: 1.12;
+}
+
+/* After a page switch the hero replaces its placeholder, so it does not fade in again. */
+:global(main[data-navigated]) .copy {
+  animation: none;
+}
+
 @keyframes copyIn {
   from {
     opacity: 0;

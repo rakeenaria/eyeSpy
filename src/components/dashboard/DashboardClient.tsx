@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { BentoCard } from '@/components/ui/BentoBox';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import MagicBento from '@/components/ui/MagicBento';
 import { Skeleton, TableSkeletonRows } from '@/components/ui/Skeleton';
@@ -9,7 +10,7 @@ import { YEAR_OPTIONS } from '@/lib/format';
 import type { DashboardAnalytics, YearFilter } from '@/types/eyespy';
 import { AiChatbot } from './AiChatbot';
 import { SecondaryChartsGrid, TrendChartCard } from './AnalyticsCharts';
-import { BENTO_FLUSH_STYLE, DASHBOARD_BENTO_PROPS } from './dashboardBentoConfig';
+import { BENTO_FLUSH_STYLE, useDashboardBentoProps } from './dashboardBentoConfig';
 import { HotspotTable } from './HotspotTable';
 import { KpiGrid } from './KpiGrid';
 import styles from './DashboardClient.module.css';
@@ -50,7 +51,19 @@ function ChartCardSkeleton({ title, height = 280 }: { title: string; height?: nu
   );
 }
 
+function EmptyYearCard({ year }: { year: YearFilter }) {
+  return (
+    <BentoCard id="empty-year">
+      <CardHeader
+        title={`Data tahun ${year} belum tersedia`}
+        description="Pilih tahun lain untuk melihat statistiknya."
+      />
+    </BentoCard>
+  );
+}
+
 export function DashboardClient() {
+  const bentoProps = useDashboardBentoProps();
   const [selectedYear, setSelectedYear] = useState<YearFilter>('2026');
   const [data, setData] = useState<DashboardAnalytics | null>(
     () => analyticsCache.get('2026') ?? null
@@ -85,6 +98,9 @@ export function DashboardClient() {
     };
   }, [selectedYear]);
 
+  // A year can be missing when its seed file has not been loaded into the database.
+  const isEmpty = data !== null && (!data.activeOfficial || data.regionDistribution.length === 0);
+
   return (
     <div>
       <PageHeader
@@ -113,78 +129,80 @@ export function DashboardClient() {
         }
       />
 
-      {!data ? (
-        <>
-          <KpiGridSkeleton />
+      {/* The chatbot keeps one place in the tree, so its conversation survives loading and filters. */}
+      <div className={data && loading ? styles.loadingOverlay : undefined}>
+        {!data ? <KpiGridSkeleton /> : isEmpty ? null : <KpiGrid data={data} />}
 
-          <section className={styles.mainRow}>
+        <section className={styles.mainRow}>
+          {!data ? (
             <ChartCardSkeleton title="Perbandingan Statistik Resmi Polda DIY" height={310} />
-            <AiChatbot />
-          </section>
-
-          <section
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-              gap: 16,
-              marginBottom: 20,
-            }}
-          >
-            <ChartCardSkeleton title="Sebaran per Polres / Wilayah" height={230} />
-            <ChartCardSkeleton title="Kategori Tindak Pidana Menonjol" height={230} />
-            <ChartCardSkeleton title="Lokasi TKP Dominan (Pusiknas)" height={230} />
-          </section>
-
-          <Card>
-            <CardHeader title="Rekapitulasi Resmi per Wilayah Hukum Polres / Polresta DIY" />
-            <CardBody padding="flush">
-              <TableSkeletonRows rows={5} cols={5} />
-            </CardBody>
-          </Card>
-        </>
-      ) : (
-        <div className={loading ? styles.loadingOverlay : undefined}>
-          <KpiGrid data={data} />
-
-          <section className={styles.mainRow}>
+          ) : isEmpty ? (
+            <EmptyYearCard year={data.selectedYear} />
+          ) : (
             <TrendChartCard data={data} />
-            <AiChatbot />
-          </section>
+          )}
+          <AiChatbot />
+        </section>
 
-          <SecondaryChartsGrid data={data} />
-
-          <HotspotTable
-            selectedYear={data.selectedYear}
-            regions={data.regionDistribution}
-            recentIncidents={data.recentIncidents}
-          />
-
-          <div className={styles.sourceWrap}>
-            <MagicBento
-              {...DASHBOARD_BENTO_PROPS}
-              items={[
-                {
-                  id: 'source-banner',
-                  content: (
-                    <footer className={styles.sourceBanner}>
-                      <span>
-                        <strong>Sumber:</strong> Polda DIY, Pusiknas Polri, dan 5 Polres/Polresta
-                        DIY.
-                      </span>
-                    </footer>
-                  ),
-                },
-              ]}
-              columns={1}
-              tiltStrength={2}
+        {!data ? (
+          <>
+            <section
               style={{
-                ...BENTO_FLUSH_STYLE,
-                gridAutoRows: 'auto',
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                gap: 16,
+                marginBottom: 20,
               }}
+            >
+              <ChartCardSkeleton title="Sebaran per Polres / Wilayah" height={230} />
+              <ChartCardSkeleton title="Kategori Tindak Pidana Menonjol" height={230} />
+              <ChartCardSkeleton title="Lokasi TKP Dominan (Pusiknas)" height={230} />
+            </section>
+
+            <Card>
+              <CardHeader title="Rekapitulasi Resmi per Wilayah Hukum Polres / Polresta DIY" />
+              <CardBody padding="flush">
+                <TableSkeletonRows rows={5} cols={5} />
+              </CardBody>
+            </Card>
+          </>
+        ) : isEmpty ? null : (
+          <>
+            <SecondaryChartsGrid data={data} />
+
+            <HotspotTable
+              selectedYear={data.selectedYear}
+              regions={data.regionDistribution}
+              recentIncidents={data.recentIncidents}
             />
-          </div>
-        </div>
-      )}
+
+            <div className={styles.sourceWrap}>
+              <MagicBento
+                {...bentoProps}
+                items={[
+                  {
+                    id: 'source-banner',
+                    content: (
+                      <footer className={styles.sourceBanner}>
+                        <span>
+                          <strong>Sumber:</strong> Polda DIY, Pusiknas Polri, BPS DIY, dan 5
+                          Polres/Polresta DIY.
+                        </span>
+                      </footer>
+                    ),
+                  },
+                ]}
+                columns={1}
+                tiltStrength={2}
+                style={{
+                  ...BENTO_FLUSH_STYLE,
+                  gridAutoRows: 'auto',
+                }}
+              />
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,3 +1,9 @@
+.tableCard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
 .tabs {
   display: inline-flex;
   background: var(--glass-surface);
@@ -111,4 +117,14 @@
 
 .rowLink:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .tableCard > :first-child {
+    flex-wrap: wrap;
+  }
+
+  .noteCell {
+    min-width: 260px;
+  }
 }

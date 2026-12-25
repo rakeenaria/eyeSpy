@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { AppLink } from '@/components/layout/AppLink';
 import { Card, CardBody } from '@/components/ui/Card';
 
 export default function NotFound() {
@@ -14,7 +14,7 @@ export default function NotFound() {
           <p style={{ margin: '0 0 20px', fontSize: 13.5, color: 'var(--text-muted)' }}>
             Data kamera, lokasi, atau laporan yang Anda cari tidak tersedia di basis data eyeSpy.
           </p>
-          <Link
+          <AppLink
             href="/"
             style={{
               display: 'inline-flex',
@@ -27,7 +27,7 @@ export default function NotFound() {
           >
             <ArrowLeft size={14} />
             <span>Kembali ke Dashboard</span>
-          </Link>
+          </AppLink>
         </div>
       </CardBody>
     </Card>

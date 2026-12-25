@@ -1,7 +1,6 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -13,6 +12,7 @@ import {
   MapPin,
   Search,
 } from 'lucide-react';
+import { AppLink } from '@/components/layout/AppLink';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { BENTO_FLUSH_STYLE, BentoCard, useBentoProps } from '@/components/ui/BentoBox';
@@ -23,6 +23,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { formatNumber } from '@/lib/format';
 import type { CctvCamera, CctvCatalogResponse } from '@/types/eyespy';
 import { CctvPlayer } from './CctvPlayer';
+import { CCTV_HEADER, INSPECTOR_HEADER, InspectorSkeleton } from './CctvSkeleton';
 import { ReportIncidentForm } from './ReportIncidentForm';
 import styles from './CctvCatalogClient.module.css';
 
@@ -153,7 +154,7 @@ export function CctvCatalogClient() {
   const cameraGridItems: MagicBentoItem[] = visible.map((cam) => ({
     id: cam.slug,
     content: (
-      <Link
+      <AppLink
         href={`/cctv/${encodeURIComponent(cam.slug)}`}
         className={styles.cameraCard}
       >
@@ -176,15 +177,14 @@ export function CctvCatalogClient() {
             <ArrowRight size={13} />
           </span>
         </div>
-      </Link>
+      </AppLink>
     ),
   }));
 
   return (
     <div>
       <PageHeader
-        title="Peta & Daftar CCTV Publik DIY"
-        subtitle="Pantau siaran langsung kamera CCTV publik di DIY."
+        {...CCTV_HEADER}
         actions={
           <div className={styles.viewTabs} role="tablist" aria-label="Mode tampilan CCTV">
             <button
@@ -310,8 +310,7 @@ export function CctvCatalogClient() {
 
           <BentoCard id="cctv-inspector" tiltStrength={3}>
             <CardHeader
-              title="Pratinjau Siaran Kamera"
-              description="Pilih titik di peta untuk menonton."
+              {...INSPECTOR_HEADER}
               action={
                 selectedCamera ? (
                   <Badge tone={selectedCamera.connected ? 'success' : 'danger'} withDot>
@@ -322,17 +321,7 @@ export function CctvCatalogClient() {
             />
             <CardBody padding="compact">
               {loading ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  <Skeleton width="72%" height={18} />
-                  <Skeleton width="50%" height={12} />
-                  <Skeleton width="100%" height={195} radius={8} />
-                  <Skeleton width="100%" height={36} radius={8} />
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
-                    <Skeleton width="100%" height={34} />
-                    <Skeleton width="100%" height={34} />
-                    <Skeleton width="100%" height={34} />
-                  </div>
-                </div>
+                <InspectorSkeleton />
               ) : selectedCamera ? (
                 <>
                   <div className={styles.inspectorMeta}>

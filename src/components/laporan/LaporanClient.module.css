@@ -14,7 +14,7 @@
 
 .tabs {
   display: inline-flex;
-  background: var(--card-bg, var(--bg-subtle));
+  background: var(--track-bg);
   border: 1px solid var(--card-border, var(--border-default));
   backdrop-filter: var(--card-blur, none);
   -webkit-backdrop-filter: var(--card-blur, none);

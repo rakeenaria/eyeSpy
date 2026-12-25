@@ -1,6 +1,8 @@
 import { unstable_cache } from 'next/cache';
 import type { RowDataPacket } from 'mysql2/promise';
+import { RELEASE_YEARS, totalIncludesTraffic } from '@/lib/data-scope';
 import { getDbPool } from '@/lib/db/pool';
+import { formatNumber } from '@/lib/format';
 import type {
   CategoryStat,
   DashboardAnalytics,
@@ -61,40 +63,41 @@ async function queryDashboardAnalytics(selectedYear: YearFilter): Promise<Dashbo
        GROUP BY t.kabupaten`,
       yearParams
     ),
-    selectedYear === '2024' || selectedYear === '2025'
+    selectedYear === 'all'
       ? pool.query<RowDataPacket[]>(
-          `SELECT kabupaten, polres, total_kasus, kasus_selesai, catatan, sumber_resmi
+          // Only release years are added up. kasus_selesai stays NULL unless each of them has it.
+          `SELECT kabupaten,
+                  MAX(CASE WHEN tahun IN (?) THEN polres END) AS polres,
+                  SUM(CASE WHEN tahun IN (?) THEN total_kasus ELSE 0 END) AS total_kasus,
+                  CASE WHEN SUM(tahun IN (?) AND kasus_selesai IS NULL) = 0
+                       THEN SUM(CASE WHEN tahun IN (?) THEN kasus_selesai ELSE 0 END)
+                  END AS kasus_selesai,
+                  SUM(CASE WHEN tahun < ? THEN total_kasus ELSE 0 END) AS total_bps
            FROM statistik_wilayah
-           WHERE tahun = ?
+           GROUP BY kabupaten
            ORDER BY total_kasus DESC`,
-          [Number(selectedYear)]
+          [RELEASE_YEARS, RELEASE_YEARS, RELEASE_YEARS, RELEASE_YEARS, RELEASE_YEARS[0]]
         )
-      : selectedYear === 'all'
-        ? pool.query<RowDataPacket[]>(
-            `SELECT kabupaten, MAX(polres) AS polres, SUM(total_kasus) AS total_kasus,
-                    SUM(COALESCE(kasus_selesai, 0)) AS kasus_selesai
-             FROM statistik_wilayah
-             WHERE tahun IN (2024, 2025)
-             GROUP BY kabupaten
-             ORDER BY total_kasus DESC`
-          )
-        : Promise.resolve([[] as RowDataPacket[], []]),
-    selectedYear === '2024' || selectedYear === '2025'
-      ? pool.query<RowDataPacket[]>(
-          `SELECT nama_jenis, jumlah, cakupan
-           FROM statistik_kategori
-           WHERE tahun = ?
-           ORDER BY jumlah DESC`,
-          [Number(selectedYear)]
-        )
-      : selectedYear === 'all'
-        ? pool.query<RowDataPacket[]>(
-            `SELECT nama_jenis, SUM(jumlah) AS jumlah, MAX(cakupan) AS cakupan
-             FROM statistik_kategori
-             GROUP BY nama_jenis
-             ORDER BY jumlah DESC`
-          )
+      : selectedYear === '2026'
+        ? Promise.resolve([[] as RowDataPacket[], []])
         : pool.query<RowDataPacket[]>(
+            `SELECT kabupaten, polres, total_kasus, kasus_selesai, catatan, sumber_resmi
+             FROM statistik_wilayah
+             WHERE tahun = ?
+             ORDER BY total_kasus DESC`,
+            [yearInt]
+          ),
+    selectedYear === 'all'
+      ? pool.query<RowDataPacket[]>(
+          `SELECT nama_jenis, SUM(jumlah) AS jumlah, MAX(cakupan) AS cakupan
+           FROM statistik_kategori
+           WHERE tahun IN (?)
+           GROUP BY nama_jenis
+           ORDER BY jumlah DESC`,
+          [RELEASE_YEARS]
+        )
+      : selectedYear === '2026'
+        ? pool.query<RowDataPacket[]>(
             `SELECT jk.nama_jenis, COUNT(lk.id) AS jumlah
              FROM jenis_kejahatan jk
              JOIN laporan_kejahatan lk ON jk.id_jenis = lk.jenis_kejahatan
@@ -102,6 +105,13 @@ async function queryDashboardAnalytics(selectedYear: YearFilter): Promise<Dashbo
              GROUP BY jk.id_jenis, jk.nama_jenis
              ORDER BY jumlah DESC
              LIMIT 6`
+          )
+        : pool.query<RowDataPacket[]>(
+            `SELECT nama_jenis, jumlah, cakupan
+             FROM statistik_kategori
+             WHERE tahun = ?
+             ORDER BY jumlah DESC`,
+            [yearInt]
           ),
     pool.query<RowDataPacket[]>(
       `SELECT lokasi_tkp, jumlah, sumber_resmi
@@ -122,19 +132,31 @@ async function queryDashboardAnalytics(selectedYear: YearFilter): Promise<Dashbo
     ),
   ]);
 
-  const officialStats: OfficialAnnualStat[] = officialRows.map((r) => ({
-    tahun: Number(r.tahun),
-    crimeTotal: r.crime_total !== null ? Number(r.crime_total) : null,
-    crimeClearance: r.crime_clearance !== null ? Number(r.crime_clearance) : null,
-    clearanceRate: r.clearance_rate !== null ? Number(r.clearance_rate) : null,
-    crimeIndex: r.crime_index !== null ? Number(r.crime_index) : null,
-    crimeRate: r.crime_rate !== null ? Number(r.crime_rate) : null,
-    crimeClock: r.crime_clock ?? null,
-    lakaLantas: r.laka_lantas !== null ? Number(r.laka_lantas) : null,
-    periodeLabel: r.periode_label,
-    sumberResmi: r.sumber_resmi,
-    catatan: r.catatan ?? null,
-  }));
+  const officialStats: OfficialAnnualStat[] = officialRows.map((r) => {
+    const tahun = Number(r.tahun);
+    const crimeTotal = r.crime_total !== null ? Number(r.crime_total) : null;
+    const lakaLantas = r.laka_lantas !== null ? Number(r.laka_lantas) : null;
+    const includesTraffic = totalIncludesTraffic(tahun);
+    return {
+      tahun,
+      crimeTotal,
+      crimeClearance: r.crime_clearance !== null ? Number(r.crime_clearance) : null,
+      clearanceRate: r.clearance_rate !== null ? Number(r.clearance_rate) : null,
+      crimeIndex: r.crime_index !== null ? Number(r.crime_index) : null,
+      crimeRate: r.crime_rate !== null ? Number(r.crime_rate) : null,
+      crimeClock: r.crime_clock ?? null,
+      lakaLantas,
+      includesTraffic,
+      nonTrafficTotal: !includesTraffic
+        ? crimeTotal
+        : crimeTotal !== null && lakaLantas !== null
+          ? crimeTotal - lakaLantas
+          : null,
+      periodeLabel: r.periode_label,
+      sumberResmi: r.sumber_resmi,
+      catatan: r.catatan ?? null,
+    };
+  });
 
   const activeOfficial = yearInt
     ? officialStats.find((s) => s.tahun === yearInt) ?? null
@@ -157,7 +179,20 @@ async function queryDashboardAnalytics(selectedYear: YearFilter): Promise<Dashbo
   };
 
   let regionDistribution: RegionStat[] = [];
-  if (selectedYear === '2024' || selectedYear === '2025') {
+  if (selectedYear === 'all') {
+    regionDistribution = regRows.map((r) => ({
+      kabupaten: String(r.kabupaten),
+      polres: r.polres ? String(r.polres) : (polresMap[String(r.kabupaten)] ?? String(r.kabupaten)),
+      totalKasus: Number(r.total_kasus),
+      kasusSelesai: r.kasus_selesai !== null ? Number(r.kasus_selesai) : null,
+      catatan:
+        Number(r.total_bps) > 0
+          ? `Data BPS 2021–2023 (${formatNumber(Number(r.total_bps))} kasus) tidak ikut dijumlahkan.`
+          : null,
+      sumberResmi: 'Rilis Akhir Tahun 5 Polres/Polresta DIY',
+      documentedCount: docRegionMap.get(String(r.kabupaten)) ?? 0,
+    }));
+  } else if (selectedYear !== '2026') {
     regionDistribution = regRows.map((r) => ({
       kabupaten: String(r.kabupaten),
       polres: String(r.polres),
@@ -165,16 +200,6 @@ async function queryDashboardAnalytics(selectedYear: YearFilter): Promise<Dashbo
       kasusSelesai: r.kasus_selesai !== null ? Number(r.kasus_selesai) : null,
       catatan: r.catatan ? String(r.catatan) : null,
       sumberResmi: String(r.sumber_resmi),
-      documentedCount: docRegionMap.get(String(r.kabupaten)) ?? 0,
-    }));
-  } else if (selectedYear === 'all') {
-    regionDistribution = regRows.map((r) => ({
-      kabupaten: String(r.kabupaten),
-      polres: String(r.polres),
-      totalKasus: Number(r.total_kasus),
-      kasusSelesai: Number(r.kasus_selesai) > 0 ? Number(r.kasus_selesai) : null,
-      catatan: 'Akumulasi data rilis resmi tahunan',
-      sumberResmi: 'Rilis Akhir Tahun 5 Polres/Polresta DIY',
       documentedCount: docRegionMap.get(String(r.kabupaten)) ?? 0,
     }));
   } else {
@@ -206,7 +231,7 @@ async function queryDashboardAnalytics(selectedYear: YearFilter): Promise<Dashbo
           sumber: 'resmi',
           catatan:
             selectedYear === 'all'
-              ? `Akumulasi rilis resmi (${String(r.cakupan)})`
+              ? `Jumlah rilis 2024–2025 (${String(r.cakupan)})`
               : String(r.cakupan),
         }));
 
@@ -233,15 +258,16 @@ async function queryDashboardAnalytics(selectedYear: YearFilter): Promise<Dashbo
   const topCategory = categoryDistribution[0];
   const topTkp = tkpDistribution[0];
 
-  const stats2425 = officialStats.filter((s) => s.tahun === 2024 || s.tahun === 2025);
+  // Only years that count the same things are added together.
+  const sameScopeStats = officialStats.filter((s) => s.includesTraffic);
   const officialCrimeTotal =
     selectedYear === 'all'
-      ? stats2425.reduce((sum, s) => sum + (s.crimeTotal ?? 0), 0)
+      ? sameScopeStats.reduce((sum, s) => sum + (s.crimeTotal ?? 0), 0)
       : activeOfficial?.crimeTotal ?? null;
 
   const officialClearanceCount =
     selectedYear === 'all'
-      ? stats2425.reduce((sum, s) => sum + (s.crimeClearance ?? 0), 0)
+      ? sameScopeStats.reduce((sum, s) => sum + (s.crimeClearance ?? 0), 0)
       : activeOfficial?.crimeClearance ?? null;
 
   const officialClearanceRate =
@@ -277,6 +303,6 @@ async function queryDashboardAnalytics(selectedYear: YearFilter): Promise<Dashbo
 
 export const getDashboardAnalytics = unstable_cache(
   async (selectedYear: YearFilter = 'all') => queryDashboardAnalytics(selectedYear),
-  ['eyespy-dashboard-analytics'],
+  ['eyespy-dashboard-analytics-v2'],
   { revalidate: 120, tags: ['eyespy-analytics'] }
 );

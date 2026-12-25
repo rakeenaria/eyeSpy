@@ -1,14 +1,15 @@
 # eyeSpy — Urban Safety Intelligence & Public CCTV Platform (D.I. Yogyakarta)
 
-**eyeSpy** adalah platform web intelijen keamanan perkotaan untuk **Daerah Istimewa Yogyakarta (DIY)** yang memusatkan peta pemantauan CCTV publik secara langsung (*real-time HLS*), analitik data kriminalitas riil DIY (2023–2026 YTD), arsip laporan kejadian terverifikasi, pelaporan masyarakat, serta asisten analitik berbasis Groq AI yang terhubung langsung ke basis data MySQL.
+**eyeSpy** adalah platform web intelijen keamanan perkotaan untuk **Daerah Istimewa Yogyakarta (DIY)** yang memusatkan peta pemantauan CCTV publik secara langsung (*real-time HLS*), analitik data kriminalitas riil DIY (2021–2026 YTD), arsip laporan kejadian terverifikasi, pelaporan masyarakat, serta asisten analitik berbasis Groq AI yang terhubung langsung ke basis data MySQL.
 
 ---
 
 ## Fitur Utama
 
-### 1. Dashboard Analitik Kriminalitas DIY (2023–2026 YTD)
-- **Data Resmi Terverifikasi:** Menampilkan statistik resmi Rilis Akhir Tahun **Polda DIY (2023–2025)**, rekapitulasi 5 satuan **Polres/Polresta DIY** (Sleman, Kota Yogyakarta, Bantul, Kulon Progo, Gunungkidul), serta catatan **Pusiknas Bareskrim Polri (2026 YTD: 4.212 kasus Jan–7 Nov 2026, TKP dominan Jalan Umum 419, Perkantoran 338, Hotel 60)**.
-- **Filter Periode Interaktif:** Beralih cepat antara `2024–2026`, `2026 YTD`, `2025`, dan `2024` dengan visualisasi grafik berbasis **Recharts**.
+### 1. Dashboard Analitik Kriminalitas DIY (2021–2026 YTD)
+- **Data Resmi Terverifikasi:** Menampilkan statistik resmi Rilis Akhir Tahun **Polda DIY (2021–2025)**, rekapitulasi 5 satuan **Polres/Polresta DIY** (Sleman, Kota Yogyakarta, Bantul, Kulon Progo, Gunungkidul) dari **BPS DIY (2021–2023)** dan rilis Polres (2024–2025), serta catatan **Pusiknas Bareskrim Polri (2026 YTD: 4.212 kasus Jan–7 Nov 2026, TKP dominan Jalan Umum 419, Perkantoran 338, Hotel 60)**.
+- **Filter Periode Interaktif:** Beralih cepat antara tahun `2021` sampai `2026` dan gabungan `2021–2026` dengan visualisasi grafik berbasis **Recharts**.
+- **Cakupan Angka Dipisah:** Total Polda DIY 2022–2025 memuat kecelakaan lalu lintas, sedangkan 2021 dan 2026 tidak, jadi grafik memisahkan kecelakaan dari kejahatan. Angka BPS dan rilis Polres tidak dijumlahkan karena cara menghitungnya berbeda ([src/lib/data-scope.ts](src/lib/data-scope.ts)).
 - **Asisten Analitik AI (Groq LLM):** Chatbot keamanan publik dengan *dynamic MySQL context retrieval* dan mekanisme *dual-model fallback* (`qwen/qwen3.8-27b` → `openai/gpt-oss-20b` → *live database query fallback*).
 
 ### 2. Peta Interaktif DIY & Live Streaming CCTV Publik
@@ -17,11 +18,12 @@
 - **Pratinjau Instan & Pelaporan Warga:** Klik pin kamera di peta untuk memutar siaran langsung di panel samping, atau buka layar penuh (`/cctv/[id]`) untuk mengirim laporan kejadian baru (`POST /api/reports`) yang langsung tersimpan ke MySQL.
 
 ### 3. Rekapitulasi Laporan & Analisis Mitigasi AI
-- **Arsip Kasus Riil 2024–2026:** Menyajikan log insiden kriminalitas riil terverifikasi lintas 5 wilayah DIY lengkap dengan kategori, kronologi, sumber referensi, dan mode tampilan **Log Insiden** maupun **Rekap per Lokasi**.
+- **Arsip Kasus Riil 2021–2026:** Menyajikan log insiden kriminalitas riil terverifikasi lintas 5 wilayah DIY lengkap dengan kategori, kronologi, sumber referensi, dan mode tampilan **Log Insiden** maupun **Rekap per Lokasi**.
 - **Analisis AI & Rekomendasi Mitigasi:** Ringkasan dinamika kejahatan dan saran pencegahan terstruktur berbasis Markdown yang diperbarui mengikuti filter tahun/bulan dan di-cache selama 6 jam di MySQL (`ai_summary_cache`).
 
 ### 4. Performa & Sistem Desain
 - **Instant Static App Shell:** Halaman utama (`/`, `/cctv`, `/laporan`) di-prerender statis dengan *shimmer skeleton* abu-abu muda untuk setiap bagian berbasis database, *lazy-loading* `hls.js`, dan *client memory cache* agar perpindahan antar halaman terasa instan.
+- **Placeholder Saat Pindah Halaman:** Tautan internal memakai `AppLink`, sehingga kerangka halaman tujuan tampil begitu diklik dan isinya menyusul.
 - **Neutral-First Light Mode (CSS Modules):** Menggunakan token desain terpusat ([src/styles/tokens.css](src/styles/tokens.css)) tanpa framework utilitas eksternal — konsisten pada border, radius, tipografi (`Inter` + `JetBrains Mono` dengan `tabular-nums`), dan semantik warna status.
 
 ---
@@ -44,11 +46,12 @@
 ```text
 ├── database/
 │   ├── schema.sql                    # Skema lengkap MySQL/MariaDB (statistik, insiden, CCTV, cache AI)
-│   └── seed-real-diy-2024-2026.sql   # Dataset resmi Polda DIY/Polres/Pusiknas & kasus riil 2024–2026
+│   ├── seed-real-diy-2024-2026.sql   # Dataset resmi Polda DIY/Polres/Pusiknas & kasus riil 2024–2026
+│   └── seed-real-diy-2021-2023.sql   # Dataset resmi Polda DIY/BPS DIY & kasus riil 2021–2023
 ├── public/
 │   └── images/                       # Aset ikon & visual lokasi DIY
 ├── scripts/
-│   └── setup-db.mjs                  # Skrip otomatis migrasi & seed database (`npm run db:setup`)
+│   └── setup-db.mjs                  # Skrip otomatis migrasi & seed database (`npm run db:setup`, `npm run db:add-2021-2023`)
 └── src/
     ├── app/
     │   ├── layout.tsx                # Root shell, font Inter & JetBrains Mono, TopNavbar
@@ -71,13 +74,14 @@
     │           └── summary/route.ts  # GET ringkasan mitigasi AI (cached 6 jam)
     ├── components/
     │   ├── ui/                       # Card, Badge, Button, Skeleton, MarkdownView
-    │   ├── layout/                   # TopNavbar, PageHeader
+    │   ├── layout/                   # TopNavbar, PageHeader, AppLink, PageFrame (placeholder pindah halaman)
     │   ├── dashboard/                # KpiGrid, AnalyticsCharts, HotspotTable, AiChatbot
     │   ├── cctv/                     # DiyCctvMap, CctvCatalogClient, CctvPlayer, ReportIncidentForm
     │   └── laporan/                  # LaporanClient, AiMitigationCard
     ├── lib/
     │   ├── db/pool.ts                # Singleton MySQL2 connection pool
     │   ├── services/                 # analytics.ts, reports.ts, jogja-cctv.ts, groq-ai.ts
+    │   ├── data-scope.ts             # Cakupan & sumber angka tiap tahun
     │   └── format.ts                 # Formatter tanggal, angka, dan konstanta filter
     ├── styles/
     │   ├── tokens.css                # Single source of truth Design Tokens (Light Mode)
@@ -122,6 +126,10 @@
    npm install
    npm run db:setup
    ```
+   `db:setup` mengosongkan data lama, termasuk laporan warga. Untuk menambahkan data 2021–2023 ke basis data yang sudah berisi, jalankan:
+   ```bash
+   npm run db:add-2021-2023
+   ```
 
 4. **Jalankan aplikasi:**
    - Mode pengembangan:
@@ -133,12 +141,12 @@
      npm run build
      npm run start
      ```
-   Buka `http://localhost:3000` di browser Anda.
+   Buka `http://localhost:3100` di browser Anda.
 
 ---
 
 ## Sumber Data & Atribusi
-- **Statistik Kriminalitas Resmi:** Rilis Akhir Tahun Polda DIY (2024 & 2025), Polresta Yogyakarta, Polresta Sleman, Polres Bantul, Polres Kulon Progo, Polres Gunungkidul, serta Pusiknas Bareskrim Polri (2026 YTD).
-- **Arsip Kasus Terdokumentasi:** Rilis resmi Polri (`polri.go.id`, Pusiknas) dan liputan media regional/nasional (*detikJogja, Kompas.com, RRI Yogyakarta, Antara, KRJogja, TribunJogja*).
+- **Statistik Kriminalitas Resmi:** Rilis Akhir Tahun Polda DIY (2021–2025), BPS DIY (*Crime Total* per kabupaten/kota 2021–2023 dan *Statistik Politik dan Keamanan* 2022 & 2023), Polresta Yogyakarta, Polresta Sleman, Polres Bantul, Polres Kulon Progo, Polres Gunungkidul, serta Pusiknas Bareskrim Polri (2026 YTD).
+- **Arsip Kasus Terdokumentasi:** Rilis resmi Polri (`polri.go.id`, Pusiknas) dan liputan media regional/nasional (*detikJogja, Kompas.com, RRI Yogyakarta, Antara, KRJogja, TribunJogja, iNews Yogya, Medcom.id, Harian Jogja*).
 - **Siaran CCTV Publik:** Portal CCTV Pemkot Yogyakarta / Jogja Smart Service (`cctv.jogjakota.go.id`) dan Portal CCTV Jogja Istimewa (`cctv.jogjaprov.go.id`).
 - **Peta Dasar:** Esri ArcGIS World Street Map & World Imagery melalui Leaflet.

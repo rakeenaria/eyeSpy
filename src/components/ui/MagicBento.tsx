@@ -977,7 +977,9 @@ const MagicBento = ({
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.inside = true;
-      pointer.down = cardIndex(event.target);
+      const index = cardIndex(event.target);
+      // Only a card that is itself a button moves when pressed.
+      pointer.down = cardRefs.current[index]?.hasAttribute('data-clickable') ? index : -1;
       wake();
     };
 
@@ -1023,7 +1025,7 @@ const MagicBento = ({
       wake();
     };
 
-    const resizeObserver = new ResizeObserver(() => {
+    const fitColumns = () => {
       const s = settingsRef.current;
       const width = root.clientWidth;
       const cell = (count: number) => (width - s.gap * (count - 1)) / count;
@@ -1035,6 +1037,10 @@ const MagicBento = ({
             ? 2
             : 1;
       setCols(next);
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      fitColumns();
       dirty = true;
       wake();
     });
@@ -1107,6 +1113,7 @@ const MagicBento = ({
 
     engineRef.current = {
       sync: () => {
+        fitColumns();
         cellRefs.current.forEach(cell => {
           if (!cell || (!entered && playIntro)) return;
           if (cell.dataset.state !== 'in') {
@@ -1141,7 +1148,7 @@ const MagicBento = ({
 
   useIsomorphicLayoutEffect(() => {
     engineRef.current?.sync();
-  }, [items, cols, rowHeight, gap, radius, enableStars, enableSpotlight, enableBorderGlow]);
+  }, [items, columns, minCellWidth, cols, rowHeight, gap, radius, enableStars, enableSpotlight, enableBorderGlow]);
 
   const ink = INK[palette];
   const accent = parseRgb(glowColor) ?? ink;

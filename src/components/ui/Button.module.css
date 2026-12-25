@@ -37,13 +37,13 @@
 }
 
 .secondary {
-  background: var(--bg-surface);
+  background: var(--control-bg);
   color: var(--text-primary);
   border-color: var(--border-default);
 }
 
 .secondary:hover:not(:disabled) {
-  background: var(--bg-subtle);
+  background: var(--control-hover);
   border-color: var(--border-strong);
 }
 

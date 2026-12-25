@@ -1,10 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from '@/components/theme/ThemeProvider';
+import { AppLink } from './AppLink';
+import { useNavigation } from './NavigationProvider';
 import styles from './TopNavbar.module.css';
 
 const NAV_ITEMS = [
@@ -15,11 +16,21 @@ const NAV_ITEMS = [
 
 export function TopNavbar() {
   const pathname = usePathname();
+  const { pendingPath } = useNavigation();
+  // The highlight follows the click, not the moment the page is ready.
+  const activePath = pendingPath ?? pathname;
   const innerRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [inHero, setInHero] = useState(() => pathname === '/');
+  const [shownPath, setShownPath] = useState(pathname);
   const { theme, mounted, setTheme } = useTheme();
   const isDark = mounted && theme === 'dark';
+
+  // Every page opens at the top, and the top of the home page is the hero.
+  if (pathname !== shownPath) {
+    setShownPath(pathname);
+    setInHero(pathname === '/');
+  }
 
   useEffect(() => {
     if (pathname !== '/') {
@@ -72,7 +83,7 @@ export function TopNavbar() {
     };
   }, [pathname]);
 
-  const isTransparent = pathname === '/' && inHero && !open;
+  const isTransparent = activePath === '/' && (inHero || pendingPath !== null) && !open;
 
   return (
     <header
@@ -81,17 +92,17 @@ export function TopNavbar() {
       }
     >
       <div ref={innerRef} className={styles.inner}>
-        <Link href="/" className={styles.brand} onClick={() => setOpen(false)}>
+        <AppLink href="/" className={styles.brand} onClick={() => setOpen(false)}>
           <img src="/logo.png" alt="EyeSpy" className={styles.brandLogo} />
-        </Link>
+        </AppLink>
 
         <nav className={styles.nav} aria-label="Navigasi utama">
           <ul className={styles.navList}>
             {NAV_ITEMS.map((item) => {
-              const active = item.match(pathname);
+              const active = item.match(activePath);
               return (
                 <li key={item.href}>
-                  <Link
+                  <AppLink
                     href={item.href}
                     prefetch={true}
                     className={
@@ -99,7 +110,7 @@ export function TopNavbar() {
                     }
                   >
                     <span>{item.label}</span>
-                  </Link>
+                  </AppLink>
                 </li>
               );
             })}
@@ -146,9 +157,9 @@ export function TopNavbar() {
       {open ? (
         <div className={styles.mobileMenu}>
           {NAV_ITEMS.map((item) => {
-            const active = item.match(pathname);
+            const active = item.match(activePath);
             return (
-              <Link
+              <AppLink
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
@@ -157,7 +168,7 @@ export function TopNavbar() {
                 }
               >
                 <span>{item.label}</span>
-              </Link>
+              </AppLink>
             );
           })}
         </div>

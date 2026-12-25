@@ -14,7 +14,7 @@
 .segmented {
   display: inline-flex;
   align-items: center;
-  background: var(--card-bg);
+  background: var(--track-bg);
   border: 1px solid var(--card-border);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -83,5 +83,20 @@
 @media (max-width: 1024px) {
   .mainRow {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .segmentBtn {
+    flex-shrink: 0;
+    padding: 5px 4px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 }

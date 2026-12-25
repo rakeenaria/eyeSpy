@@ -169,7 +169,8 @@ async function fetchJogjaKotaCameras(): Promise<RawNormalizedCamera[]> {
 
 async function fetchJogjaDiyCameras(): Promise<RawNormalizedCamera[]> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
+  // The province catalog (~430 KB) can take over 8 s; a shorter limit drops every DIY camera.
+  const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch(JOGJA_DIY_API_URL, {
       headers: {

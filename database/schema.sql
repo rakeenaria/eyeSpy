@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS `laporan_kejahatan` (
   CONSTRAINT `fk_laporan_tempat` FOREIGN KEY (`tempat_kejadian`) REFERENCES `tempat` (`id_tempat`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data Statistik Resmi Tahunan Polda DIY & Pusiknas Bareskrim Polri (2023–2026 YTD)
+-- Data Statistik Resmi Tahunan Polda DIY & Pusiknas Bareskrim Polri (2021–2026 YTD)
 CREATE TABLE IF NOT EXISTS `statistik_polda_diy` (
   `tahun` INT(4) NOT NULL,
   `crime_total` INT(11) DEFAULT NULL,
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS `statistik_polda_diy` (
   PRIMARY KEY (`tahun`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Statistik Resmi per Wilayah Hukum Polres/Polresta DIY (2024 & 2025)
+-- Statistik Resmi per Wilayah Hukum Polres/Polresta DIY (BPS 2021–2023, rilis Polres 2024–2025)
 CREATE TABLE IF NOT EXISTS `statistik_wilayah` (
   `tahun` INT(4) NOT NULL,
   `kabupaten` ENUM('Bantul','Sleman','Gunung Kidul','Kulon Progo','Yogyakarta') NOT NULL,
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS `statistik_wilayah` (
   PRIMARY KEY (`tahun`, `kabupaten`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Statistik Resmi Kategori Menonjol Polda DIY & Jajaran (2024 & 2025)
+-- Statistik Resmi Kategori Menonjol (survei BPS 2021–2023, rilis Polda DIY & jajaran 2024–2025)
 CREATE TABLE IF NOT EXISTS `statistik_kategori` (
   `id` INT(11) NOT NULL AUTO_INCREMENT,
   `tahun` INT(4) NOT NULL,

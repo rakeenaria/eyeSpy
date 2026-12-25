@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Send } from 'lucide-react';
+import { AppLink } from '@/components/layout/AppLink';
 import { BentoCard } from '@/components/ui/BentoBox';
 import { Button } from '@/components/ui/Button';
 import { CardBody, CardHeader } from '@/components/ui/Card';
@@ -130,9 +130,9 @@ export function ReportIncidentForm({
       {createdId ? (
         <div className={`${styles.feedback} ${styles.feedbackOk}`} role="status">
           <span>Laporan berhasil dicatat.</span>
-          <Link href={`/laporan/${createdId}`} className={styles.link}>
+          <AppLink href={`/laporan/${createdId}`} className={styles.link}>
             Lihat detail laporan →
-          </Link>
+          </AppLink>
         </div>
       ) : null}
 

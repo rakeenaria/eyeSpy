@@ -100,6 +100,11 @@
   -webkit-user-select: text;
 }
 
+/* A press moves the button itself, never the card around it. */
+.magic-bento[data-motion] .magic-bento__card button:active:not(:disabled) {
+  scale: 0.97;
+}
+
 .magic-bento__card[data-clickable] {
   cursor: pointer;
 }

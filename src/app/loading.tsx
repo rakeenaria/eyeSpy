@@ -1,16 +1,6 @@
-import styles from '@/components/ui/PageSkeleton.module.css';
+import { RoutePlaceholder } from '@/components/layout/RoutePlaceholder';
 
+// Covers every route, so it picks the placeholder that fits the page being opened.
 export default function Loading() {
-  return (
-    <div className={styles.wrap} aria-busy="true" aria-label="Memuat halaman">
-      <div className={styles.headerSkel} />
-      <div className={styles.grid4}>
-        <div className={styles.cardSkel} />
-        <div className={styles.cardSkel} />
-        <div className={styles.cardSkel} />
-        <div className={styles.cardSkel} />
-      </div>
-      <div className={styles.bigSkel} />
-    </div>
-  );
+  return <RoutePlaceholder />;
 }

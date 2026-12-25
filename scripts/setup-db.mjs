@@ -167,8 +167,18 @@ async function ensureColumns(conn, database) {
   }
 }
 
+async function applySqlFile(conn, file) {
+  const sql = stripDatabaseDirectives(fs.readFileSync(path.resolve(process.cwd(), file), 'utf8'));
+  await conn.query(sql);
+  console.log(`✓ Applied ${file}`);
+}
+
 async function main() {
   loadEnv();
+
+  // The 2024–2026 seed empties its tables first. This flag leaves it out, so an existing
+  // database gets the 2021–2023 data and keeps everything else, citizen reports included.
+  const addOnly = process.argv.includes('--add-2021-2023');
 
   const cfg = getConnectionConfig();
   console.log(`→ Connecting to MySQL ${cfg.host}:${cfg.port}/${cfg.database} (SSL: ${cfg.ssl ? 'on' : 'off'})`);
@@ -176,19 +186,14 @@ async function main() {
   const conn = await openTargetConnection(cfg);
 
   try {
-    const schemaSql = stripDatabaseDirectives(
-      fs.readFileSync(path.resolve(process.cwd(), 'database/schema.sql'), 'utf8')
-    );
-    await conn.query(schemaSql);
-    console.log('✓ Applied database/schema.sql');
-
+    await applySqlFile(conn, 'database/schema.sql');
     await ensureColumns(conn, cfg.database);
 
-    const seedSql = stripDatabaseDirectives(
-      fs.readFileSync(path.resolve(process.cwd(), 'database/seed-real-diy-2024-2026.sql'), 'utf8')
-    );
-    await conn.query(seedSql);
-    console.log('✓ Applied database/seed-real-diy-2024-2026.sql');
+    if (!addOnly) await applySqlFile(conn, 'database/seed-real-diy-2024-2026.sql');
+    await applySqlFile(conn, 'database/seed-real-diy-2021-2023.sql');
+
+    // Summaries written before this data existed would otherwise be shown for up to six hours.
+    await conn.query('DELETE FROM ai_summary_cache');
 
     const [[counts]] = await conn.query(`
       SELECT

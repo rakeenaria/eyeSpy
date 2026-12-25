@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
+import { useNavigation } from '@/components/layout/NavigationProvider';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import MagicBento, { type MagicBentoProps } from './MagicBento';
 
@@ -27,13 +28,16 @@ export const BENTO_DEFAULT_PROPS: Omit<
 
 export function useBentoProps() {
   const { theme } = useTheme();
+  const { hasNavigated } = useNavigation();
   return useMemo(
     () => ({
       ...BENTO_DEFAULT_PROPS,
       theme,
       glowColor: theme === 'dark' ? '#D4D4D4' : '#2563EB',
+      // After a page switch the cards take over from their placeholders without fading in again.
+      intro: !hasNavigated,
     }),
-    [theme]
+    [theme, hasNavigated]
   );
 }
 

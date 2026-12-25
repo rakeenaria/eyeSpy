@@ -9,32 +9,37 @@
   /* Surfaces (90%) */
   --bg-canvas: #F8FAFC;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F4F4F5;
+  --bg-subtle: #ECEFF3;
   --bg-muted: #F1F5F9;
   --bg-hover: #FAFAFA;
 
   /* Navbar */
   --nav-bg: rgba(241, 245, 249, 0.72);
-  --nav-border: rgba(15, 23, 42, 0.08);
+  --nav-border: rgba(15, 23, 42, 0.14);
 
-  /* Global Frosted Glass Card Surface */
-  --card-bg: rgba(218, 224, 232, 0.52);
-  --card-border: rgba(15, 23, 42, 0.1);
+  /* Cards are white; the controls and fills inside them are gray */
+  --card-bg: #FFFFFF;
+  --card-border: rgba(15, 23, 42, 0.18);
   --card-blur: blur(16px);
   --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
-  --card-divider: rgba(15, 23, 42, 0.08);
+  --card-divider: rgba(15, 23, 42, 0.13);
+
+  /* Tab tracks and buttons */
+  --track-bg: #E6EAF0;
+  --control-bg: #ECEFF3;
+  --control-hover: #E0E5EC;
 
   /* Semantic Glass Surfaces (Tables, Inputs, Tabs, Chat, Overlays) */
   --glass-subtle: rgba(15, 23, 42, 0.045);
   --glass-hover: rgba(15, 23, 42, 0.075);
-  --glass-surface: rgba(226, 232, 240, 0.62);
-  --glass-elevated: rgba(245, 247, 250, 0.86);
-  --glass-active: rgba(255, 255, 255, 0.94);
-  --glass-border: rgba(15, 23, 42, 0.09);
-  --glass-border-strong: rgba(15, 23, 42, 0.14);
-  --glass-row-border: rgba(15, 23, 42, 0.07);
-  --overlay-bg: rgba(244, 246, 249, 0.92);
-  --overlay-border: rgba(15, 23, 42, 0.12);
+  --glass-surface: #E6EAF0;
+  --glass-elevated: #ECEFF3;
+  --glass-active: #FFFFFF;
+  --glass-border: rgba(15, 23, 42, 0.15);
+  --glass-border-strong: rgba(15, 23, 42, 0.19);
+  --glass-row-border: rgba(15, 23, 42, 0.11);
+  --overlay-bg: rgba(255, 255, 255, 0.94);
+  --overlay-border: rgba(15, 23, 42, 0.18);
 
   /* Skeleton Shimmer */
   --skeleton-base: #E4E4E7;
@@ -46,15 +51,15 @@
   --scrollbar-accent-hover: rgba(37, 99, 235, 0.52);
 
   /* Borders */
-  --border-subtle: #F1F5F9;
-  --border-default: #E4E4E7;
-  --border-strong: #D4D4D8;
+  --border-subtle: #E2E6EC;
+  --border-default: #D3D7DE;
+  --border-strong: #BDC2CB;
 
   /* Ink / Typography (9%) */
   --text-primary: #09090B;
   --text-secondary: #52525B;
   --text-muted: #71717A;
-  --text-faint: #A1A1AA;
+  --text-faint: #85858F;
 
   /* Primary Action Accent (1%) */
   --accent: #2563EB;
@@ -134,6 +139,11 @@
   --card-border: rgba(255, 255, 255, 0.1);
   --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
   --card-divider: rgba(255, 255, 255, 0.08);
+
+  /* Tab tracks and buttons */
+  --track-bg: rgba(20, 20, 20, 0.72);
+  --control-bg: #121212;
+  --control-hover: #171717;
 
   /* Semantic Glass Surfaces */
   --glass-subtle: rgba(24, 24, 24, 0.62);

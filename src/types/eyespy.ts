@@ -1,4 +1,4 @@
-export type YearFilter = 'all' | '2024' | '2025' | '2026';
+export type YearFilter = 'all' | '2021' | '2022' | '2023' | '2024' | '2025' | '2026';
 
 export interface OfficialAnnualStat {
   tahun: number;
@@ -9,6 +9,10 @@ export interface OfficialAnnualStat {
   crimeRate: number | null;
   crimeClock: string | null;
   lakaLantas: number | null;
+  /** True when crimeTotal also counts traffic accidents (laka lantas). */
+  includesTraffic: boolean;
+  /** Crimes without traffic accidents, the only total that can be compared across years. */
+  nonTrafficTotal: number | null;
   periodeLabel: string;
   sumberResmi: string;
   catatan: string | null;

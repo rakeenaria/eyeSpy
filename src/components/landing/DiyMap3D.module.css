@@ -77,6 +77,10 @@
     radial-gradient(closest-side at 55% 60%, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 80%);
 }
 
+:global(main[data-navigated]) .stage {
+  animation: none;
+}
+
 /* Soft halo behind the map: no hard edges, fades into the page background. */
 .glow {
   position: absolute;

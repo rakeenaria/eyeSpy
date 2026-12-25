@@ -133,6 +133,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Placeholders for the whole page while it opens */
+.statsSkeleton {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.mapSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mapSkeletonCanvas {
+  flex: 1;
+  min-height: 580px;
+  border-radius: 20px;
+}
+
 /* Map Split Layout (50:50) */
 .mapLayout {
   display: grid;
@@ -378,7 +397,7 @@
   padding: 0 12px;
   border-radius: var(--radius-md);
   border: 1px solid var(--card-border, var(--border-default));
-  background: var(--card-bg, var(--bg-surface));
+  background: var(--track-bg);
   backdrop-filter: var(--card-blur, none);
   -webkit-backdrop-filter: var(--card-blur, none);
   font-size: 12.5px;

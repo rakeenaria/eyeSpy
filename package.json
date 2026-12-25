@@ -4,11 +4,12 @@
   "private": true,
   "description": "EyeSpy — Urban Safety Intelligence, Public CCTV Monitoring & DIY Crime Analytics Platform",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3100",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3100",
     "typecheck": "tsc --noEmit",
-    "db:setup": "node scripts/setup-db.mjs"
+    "db:setup": "node scripts/setup-db.mjs",
+    "db:add-2021-2023": "node scripts/setup-db.mjs --add-2021-2023"
   },
   "dependencies": {
     "groq-sdk": "^1.6.0",

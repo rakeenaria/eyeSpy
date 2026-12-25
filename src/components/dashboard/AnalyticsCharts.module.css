@@ -8,6 +8,12 @@
   height: 245px;
 }
 
+/* Browsers frame a clicked chart; only keyboard focus should show that. */
+.chartWrap :focus:not(:focus-visible),
+.chartWrapSm :focus:not(:focus-visible) {
+  outline: none;
+}
+
 @media (min-width: 1680px) {
   .chartWrap {
     height: 320px;
@@ -21,8 +27,10 @@
 .legendRow {
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: center;
+  gap: 6px 16px;
   flex-wrap: wrap;
+  margin-top: 10px;
 }
 
 .legendItem {
@@ -38,6 +46,27 @@
   height: 10px;
   border-radius: 2px;
   display: inline-block;
+}
+
+.tooltipTitle {
+  color: #94A3B8;
+  margin-bottom: 4px;
+}
+
+/* The label wraps before the value does. */
+.tooltipRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  padding: 1px 0;
+  color: #D4D4D8;
+}
+
+.tooltipRow strong {
+  text-align: right;
+  font-weight: 600;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
 }
 
 .statStrip {

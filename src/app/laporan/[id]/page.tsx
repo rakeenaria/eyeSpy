@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import { AppLink } from '@/components/layout/AppLink';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { BentoCard } from '@/components/ui/BentoBox';
@@ -25,10 +25,10 @@ export default async function DetailLaporanPage({
 
   return (
     <div>
-      <Link href={`/laporan/lokasi/${report.idTempat}`} className={styles.backLink}>
+      <AppLink href={`/laporan/lokasi/${report.idTempat}`} className={styles.backLink}>
         <ArrowLeft size={14} />
         <span>Kembali ke Daftar Kasus di {report.namaTempat}</span>
-      </Link>
+      </AppLink>
 
       <PageHeader
         title={`Detail Laporan — ${report.jenisKejahatan}`}
@@ -85,9 +85,9 @@ export default async function DetailLaporanPage({
               <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
                 Laporan ini terkait dengan pantauan kamera CCTV Publik.
               </span>
-              <Link href={`/cctv/${encodeURIComponent(report.cctvCameraId)}`} className={styles.inlineLink}>
+              <AppLink href={`/cctv/${encodeURIComponent(report.cctvCameraId)}`} className={styles.inlineLink}>
                 Buka siaran kamera terkait →
-              </Link>
+              </AppLink>
             </div>
           ) : null}
         </CardBody>

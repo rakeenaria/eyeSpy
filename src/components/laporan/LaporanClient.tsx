@@ -1,8 +1,9 @@
 'use client';
 
-import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
+import { AppLink } from '@/components/layout/AppLink';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { BentoCard } from '@/components/ui/BentoBox';
@@ -14,9 +15,12 @@ import {
   YEAR_OPTIONS,
   formatDateShortID,
   formatDateTimeID,
+  parseRegionFilter,
+  parseYearFilter,
 } from '@/lib/format';
 import type { IncidentListItem, LocationSummaryRow, YearFilter } from '@/types/eyespy';
 import { AiMitigationCard } from './AiMitigationCard';
+import { INCIDENTS_HEADER, LAPORAN_HEADER } from './LaporanSkeleton';
 import styles from './LaporanClient.module.css';
 
 interface ReportsBundle {
@@ -28,10 +32,14 @@ const reportsCache = new Map<string, ReportsBundle>();
 const summaryCache = new Map<string, { content: string; model: string }>();
 
 export function LaporanClient() {
+  // Links from the dashboard open this page with a year and region already chosen.
+  const searchParams = useSearchParams();
   const [viewMode, setViewMode] = useState<'incidents' | 'locations'>('incidents');
-  const [year, setYear] = useState<YearFilter>('2026');
+  const [year, setYear] = useState<YearFilter>(() => parseYearFilter(searchParams.get('year')));
   const [month, setMonth] = useState<string>('00');
-  const [region, setRegion] = useState<string>('Semua Wilayah');
+  const [region, setRegion] = useState<string>(
+    () => parseRegionFilter(searchParams.get('region')) ?? 'Semua Wilayah'
+  );
   const [search, setSearch] = useState('');
 
   const filterKey = `${year}|${month}|${region}`;
@@ -156,8 +164,7 @@ export function LaporanClient() {
   return (
     <div className={styles.stack}>
       <PageHeader
-        title="Rekapitulasi Laporan Kejahatan DIY"
-        subtitle="Daftar laporan kejadian dan rekap lokasi rawan di DIY."
+        {...LAPORAN_HEADER}
         actions={
           <div className={styles.tabs} role="tablist" aria-label="Mode tampilan laporan">
             <button
@@ -249,10 +256,7 @@ export function LaporanClient() {
 
       {viewMode === 'incidents' ? (
         <BentoCard id="laporan-incidents-table" tiltStrength={1.5}>
-          <CardHeader
-            title="Daftar Laporan Kejadian"
-            description="Diurutkan dari kejadian terbaru."
-          />
+          <CardHeader {...INCIDENTS_HEADER} />
           <CardBody padding="flush">
             {loadingTable ? (
               <TableSkeletonRows rows={7} cols={6} />
@@ -305,10 +309,10 @@ export function LaporanClient() {
                               : item.keterangan}
                           </td>
                           <td className={styles.alignRight}>
-                            <Link href={`/laporan/${item.id}`} className={styles.actionLink}>
+                            <AppLink href={`/laporan/${item.id}`} className={styles.actionLink}>
                               <span>Detail</span>
                               <ArrowRight size={13} />
-                            </Link>
+                            </AppLink>
                           </td>
                         </tr>
                       ))
@@ -368,13 +372,13 @@ export function LaporanClient() {
                             {row.laporanTerakhir ? formatDateShortID(row.laporanTerakhir) : '—'}
                           </td>
                           <td className={styles.alignRight}>
-                            <Link
+                            <AppLink
                               href={`/laporan/lokasi/${row.idTempat}`}
                               className={styles.actionLink}
                             >
                               <span>Rincian</span>
                               <ArrowRight size={13} />
-                            </Link>
+                            </AppLink>
                           </td>
                         </tr>
                       ))

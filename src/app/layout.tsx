@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
+import { NavigationProvider } from '@/components/layout/NavigationProvider';
+import { PageFrame } from '@/components/layout/PageFrame';
 import { TopNavbar } from '@/components/layout/TopNavbar';
 import { ThemedBackground } from '@/components/theme/ThemedBackground';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
@@ -46,8 +48,10 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <ThemedBackground />
-          <TopNavbar />
-          <main className="page-shell">{children}</main>
+          <NavigationProvider>
+            <TopNavbar />
+            <PageFrame>{children}</PageFrame>
+          </NavigationProvider>
         </ThemeProvider>
       </body>
     </html>

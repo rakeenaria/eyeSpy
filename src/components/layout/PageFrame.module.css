@@ -1,0 +1,29 @@
+/* The short delay keeps pages that open at once from flickering through the placeholder. */
+
+/* Hidden, not removed: the page keeps its height, so Back can restore the scroll position. */
+.leaving {
+  animation: leave 1ms linear 80ms forwards;
+}
+
+.placeholder {
+  position: fixed;
+  inset: var(--nav-height) 0 0;
+  z-index: 1;
+  overflow: hidden;
+  animation: appear 1ms linear 80ms both;
+}
+
+@keyframes leave {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
